@@ -2,4 +2,4 @@ Version publique de production de l'application PoinçonLab, développée par Me
 
 Cette application est destinée à faciliter l'entraînement de modèle ResNet34 pour détecter des motifs de poinçons sur céramique.
 
-Elle génère un modèle .pt, qui peut ensuite être utilisé sur une interface graphique, comme par exemple  [l'application Crop Search DSP](https://github.com/The-dEnd/Crop-Search-DSP).
+Elle génère un modèle (deux fichiers .pth et .pkl), qui peut ensuite être utilisé sur une interface graphique, comme par exemple  [l'application Crop Search DSP](https://github.com/The-dEnd/Crop-Search-DSP).
