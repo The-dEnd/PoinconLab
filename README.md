@@ -1,5 +1,7 @@
 <img src="https://github.com/The-dEnd/Crop-Search-DSP/blob/master/logo_lascrav.jpg" width="200" />
 [Version Française ici, English version below]
+
+
 Version publique de production de l'application PoinçonLab, développée par Mehdi Benmouloud, Yacine Benosmane, Malcom Carlet, Justin Emanuel et Georgios Stephanou, étudiants du master MIASHS de l'Université Paul Valéry de Montpellier, durant l'année 2024-2025.
 
 Une nouvelle version de l'entraînement ResNet, plus ergonomique, est en cours de développement pas Maxime Huart. Contrairement à la version initiale, elle utilise de larges portions de code assisté par IA (Claude Sonnet 5.5). La version initiale est stockée dans le dossier "original_legacy_resnet_project".
