@@ -1,0 +1,12 @@
+# Training environment (GPU strongly recommended; CPU works for small datasets).
+# For a CUDA build of torch follow https://pytorch.org/get-started/locally/ first.
+torch>=2.3
+torchvision>=0.18
+scikit-learn>=1.5      # only for LabelEncoder; the app loads label_encoder.pkl with its own version (a version-mismatch warning is harmless)
+joblib
+pandas
+numpy
+pillow
+pyyaml
+tqdm
+matplotlib

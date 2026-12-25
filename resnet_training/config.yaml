@@ -1,0 +1,71 @@
+# ============================================================================
+#  ResNet34 training configuration  (the only file you normally need to edit)
+#  Relative paths are relative to THIS file's folder. Any value can also be
+#  overridden on the command line:  python train.py --set train.epochs=5
+# ============================================================================
+
+run_name: null            # null -> resnet34_<date_time>; set a name to make runs easy to find
+
+data:
+  images_dir: ../data/          # folder with the pictures (searched recursively)
+  csv_path: ../poincons_30112024.csv     # one row per annotated die
+  csv_sep: ";"
+  csv_encoding: utf-8
+  csv_decimal: "."
+  # Column names in YOUR csv. Box coordinates must be normalised (0..1), YOLO style.
+  columns:
+    image: "Picture name/number"
+    x_center: "x_center"
+    y_center: "y_center"
+    width: "width"
+    height: "height"
+    class_id: "Die Type (clean)"     # the fine die id the ResNet must predict, e.g. 2012
+    group: "Label"                   # sherd id; pictures of one sherd never straddle train/val/test. null = none
+  class_regex: '^[1-9]\d{3}$'        # valid die ids. Family-only labels ("1", "6") and typos ("106") are dropped
+  ignore_groups: ["", "0"]           # group values that mean "unknown sherd"
+  min_box_px: 16
+  square_crop: true                  # non-square pictures are centre-cropped to min(L, W), like the app does
+  coordinates_relative_to: original  # original = box coordinates refer to the picture AS YOU SUPPLY IT (converted to the
+                                     #   square automatically, offset (max-min)/2 on the long side); square = already done
+  min_visible_fraction: 0.7          # box mostly in the cropped-away strip -> dropped (reported in dropped_rows.csv)
+  row_filters: {}                    # e.g. {"Die visible": [1]} keeps only rows where that column is 1
+
+prepare:
+  out_dir: work/dataset
+  margin: 0.3                        # context kept around each box, used by the augmentation
+  max_crop_side: 640                 # bigger crops are down-scaled (0 = never); saves disk space
+  crop_format: png                   # png (lossless) | jpg (smaller)
+  val_fraction: 0.15
+  test_fraction: 0.15
+  seed: 42
+  rare_class_min_samples: 3          # classes with fewer samples go to train only
+
+preprocess:
+  input_size: 224
+  imagenet_normalize: false          # false = identical to the app today. true needs a code change in the app (see README)
+
+train:
+  outputs_dir: outputs
+  init_from: imagenet                # imagenet | none | path/to/old_weights.pth (fine-tune an existing model)
+  epochs: 40
+  batch_size: 32
+  lr: 0.001
+  backbone_lr_mult: 0.2              # backbone learns lr*0.2; use 1.0 if init_from: none
+  weight_decay: 0.0001
+  warmup_epochs: 2
+  label_smoothing: 0.1
+  class_balance: sqrt                # none | sqrt | inverse   (over-sample rare classes)
+  select_metric: top1                # best epoch chosen on validation: top1 | top3 | top5 | loss
+  patience: 12                       # stop after this many epochs without improvement (0 = never)
+  num_workers: 2                     # 0 on Windows if you get multiprocessing errors
+  amp: true                          # mixed precision (GPU only)
+  seed: 42
+  device: auto                       # auto | cpu | cuda
+  augment:
+    rotate_deg: 10
+    box_jitter: 0.10                 # random box shift/scale: YOLO boxes are never pixel-perfect
+    brightness: 0.25
+    contrast: 0.25
+    saturation: 0.10
+    blur_p: 0.2
+    hflip: false                     # a mirrored die may be a different die: leave false unless an expert agrees
