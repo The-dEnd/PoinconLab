@@ -3,7 +3,7 @@
 
 
 
-
+## Français
 Version publique de production de l'application PoinçonLab, développée par Mehdi Benmouloud, Yacine Benosmane, Malcom Carlet, Justin Emanuel et Georgios Stephanou, étudiants du master MIASHS de l'Université Paul Valéry de Montpellier, durant l'année 2024-2025.
 
 Une nouvelle version de l'entraînement ResNet, plus ergonomique, est en cours de développement pas Maxime Huart. Contrairement à la version initiale, elle utilise de larges portions de code assisté par IA (Claude Sonnet 5.5). La version initiale est stockée dans le dossier "original_legacy_resnet_project".
@@ -28,6 +28,7 @@ Le processus de réentrainement détaillé dans le dossier "resnet_training" gé
 Si vous avez des questions, que vous repérez un problème, ou que vous avez besoin d'aide pour adapter l'outil à vos propres besoins, merci d'envoyer un mail à ⅿａхіⅿе.hսａгt60@ⅼａροѕtе.ոеt (retapez l'adresse manuellement, j'ai ajouté des caractères homoglyphiques et un copier-coller ne fonctionnera pas).
 
 =========================
+## English
 
 Public release of the PoinçonLab application, developed by Mehdi Benmouloud, Yacine Benosmane, Malcom Carlet, Justin Emanuel and Georgios Stephanou, who are students at Montpellier Paul Valéry University over school year 2024-2025.
 
