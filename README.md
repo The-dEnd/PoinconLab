@@ -2,6 +2,8 @@
 [Version Française ici, English version below]
 
 
+
+
 Version publique de production de l'application PoinçonLab, développée par Mehdi Benmouloud, Yacine Benosmane, Malcom Carlet, Justin Emanuel et Georgios Stephanou, étudiants du master MIASHS de l'Université Paul Valéry de Montpellier, durant l'année 2024-2025.
 
 Une nouvelle version de l'entraînement ResNet, plus ergonomique, est en cours de développement pas Maxime Huart. Contrairement à la version initiale, elle utilise de larges portions de code assisté par IA (Claude Sonnet 5.5). La version initiale est stockée dans le dossier "original_legacy_resnet_project".
@@ -10,13 +12,13 @@ L'application est destinée à entraîner des modèles pour reconnaître des mot
 
 Elle comporte deux modèles principalement, utilisés successivement. Pour plus de détails sur les modèles et le code, vous pouvez consulter [cette vidéo](https://www.canal-u.tv/chaines/inrap/ia-et-innovations-numeriques-usages-et-enjeux-en-archeologie/reconnaissance-par).
 
-###YOLOv5
+### YOLOv5
 Ce modèle est destiné à "encadrer" les zones comportant des motifs d'intérêts. Il n'y a normalement pas besoin de le réentrainer si vous comptez l'appliquer à des motifs discrets (motifs bien séparés, dont les limites sont clairement visibles). Le modèle "[best.pt](https://github.com/The-dEnd/Crop-Search-DSP/tree/master/models)" devrait suffire.
 
 Il peut être réentrainé en utilisant le dossier "yolo_training".
 
 
-###ResNet34
+### ResNet34
 Ce modèle est destiné à identifier et classifier les motifs présents dans les zones isolées par YOLOv5.
 
 Le processus de réentrainement détaillé dans le dossier "resnet_training" génère un modèle (deux fichiers .pth et .pkl), qui peut ensuite être utilisé.
@@ -36,13 +38,13 @@ The application's purpose is training ML models to spot patterns. It has initial
 The application has two main ML models, used one after the other. For more details ont structure, please refer to [this video](https://www.canal-u.tv/chaines/inrap/ia-et-innovations-numeriques-usages-et-enjeux-en-archeologie/reconnaissance-par) (in French)
 
 
-###YOLOv5
+### YOLOv5
 This models frames areas of interest with bounding boxes. There is normally no need to retrain it, if the patterns you want to spot are isolated, and can be easily isolated. The "[best.pt](https://github.com/The-dEnd/Crop-Search-DSP/tree/master/models)" model should be enough.
 
 The model can be retrained using the "yolo_training" folder.
 
 
-###ResNet34
+### ResNet34
 This model aim is identifying and labelling die patterns present within YOLOv5-spotted bounding boxes.
 
 Retraining it can be done using "resnet_training" folder, and generates two files (.pth and .pkl) that can be used.
