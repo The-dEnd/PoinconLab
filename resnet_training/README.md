@@ -1,3 +1,7 @@
+# Si vous n'avez pas l'habitude de l'informatique, double cliquez "GUI.html"
+# If you are not used to IT development, double.click "GUI.html"
+
+
 # ResNet34 training template for PoinconLab / Crop-Search-DSP
 
 Retrain the **ResNet34 die classifier** (the second stage of the pipeline: YOLO finds the dies,

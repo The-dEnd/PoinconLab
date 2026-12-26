@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poinçon LAB – ResNet34</title>
+<style>
+:root{
+  --bg:#f3f1eb; --card:#fffbf3; --brown:#8c6b4e; --brown-dark:#73563d; --dark:#4e3627;
+  --text:#3b2d22; --muted:#7d6c5d; --line:#e6dccb; --field:#cecece;
+  --ok:#2e7d32; --warn:#9a5b00; --warn-bg:#fff3dc; --err:#b3261e; --err-bg:#fde8e6; --code:#2f2620;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5}
+header{text-align:center;padding:16px 70px 10px;position:relative}
+h1.brand{margin:0;font-size:30px;color:var(--dark);letter-spacing:.3px}
+.subtitle{margin:2px 0 0;color:var(--muted);font-size:14px}
+.langs{position:absolute;right:16px;top:16px;display:flex;gap:8px}
+.flag{padding:0;border:2px solid transparent;border-radius:5px;background:none;cursor:pointer;line-height:0;opacity:.55}
+.flag svg{width:34px;height:23px;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.18)}
+.flag:hover{opacity:.9}
+.flag.active{opacity:1;border-color:var(--dark)}
+nav{background:var(--brown);margin-top:6px}
+.nav-inner{max-width:980px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:8px 10px}
+.tabbtn{background:none;border:none;color:#fff;font:bold 14px Arial,Helvetica,sans-serif;padding:10px 20px;border-radius:7px;cursor:pointer}
+.tabbtn:hover{background:rgba(0,0,0,.14)}
+.tabbtn.active{background:var(--dark)}
+main{max-width:900px;margin:0 auto;padding:6px 14px 40px}
+.tab{display:none}.tab.active{display:block}
+h2{color:var(--dark);text-align:center;font-size:28px;margin:26px 0 18px}
+h3{color:var(--dark);margin:0 0 6px;font-size:17px}
+.card{background:var(--card);border-radius:14px;padding:22px 26px;margin:0 0 18px;box-shadow:0 1px 8px rgba(78,54,39,.07)}
+.card p{margin:.5em 0}
+.hint,.muted{color:var(--muted);font-size:13px}
+code.inline,p code,li code,.hint code{background:#efe6d6;border-radius:4px;padding:1px 5px;font-family:Consolas,Menlo,monospace;font-size:13px}
+.step{display:flex;gap:16px;align-items:flex-start}
+.num{flex:0 0 36px;height:36px;border-radius:50%;background:var(--brown);color:#fff;font-weight:bold;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.step .body{flex:1;min-width:0}
+.cmd{position:relative;background:var(--code);color:#f6efe4;border-radius:9px;padding:12px 92px 12px 14px;margin:10px 0;font-family:Consolas,Menlo,monospace;font-size:13.5px}
+.cmd code{white-space:pre-wrap;word-break:break-all;display:block}
+.cmd .copy{position:absolute;right:8px;top:8px;background:var(--brown);color:#fff;border:none;border-radius:6px;padding:6px 11px;font:bold 12px Arial,Helvetica,sans-serif;cursor:pointer}
+.cmd .copy:hover{background:#a47f5e}
+.cmd .copy.done{background:var(--ok)}
+.btn{display:inline-block;background:var(--brown);color:#fff;border:none;border-radius:8px;padding:11px 18px;font:bold 14px Arial,Helvetica,sans-serif;cursor:pointer;text-align:center}
+.btn:hover{background:var(--brown-dark)}
+.btn.secondary{background:#fff;color:var(--brown);border:1.5px solid var(--brown)}
+.btn.secondary:hover{background:#f3e9dc}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.wide{display:block;width:100%}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.btnrow .btn{flex:1 1 200px}
+.pill{background:#fff;border:1.5px solid var(--brown);color:var(--brown);border-radius:20px;padding:6px 16px;margin:0 4px 0 0;font:bold 13px Arial,Helvetica,sans-serif;cursor:pointer}
+.pill.active{background:var(--brown);color:#fff}
+.ospick{margin-top:12px}
+body[data-os="win"] .os-mac,body[data-os="win"] .os-linux,body[data-os="win"] .os-unix,
+body[data-os="mac"] .os-win,body[data-os="mac"] .os-linux,
+body[data-os="linux"] .os-win,body[data-os="linux"] .os-mac{display:none !important}
+/* .os-unix = shown on macOS AND Linux (never give an element two os-* classes) */
+.box{border-radius:9px;padding:11px 14px;margin:12px 0;font-size:14px}
+.box.warn{background:var(--warn-bg);border-left:5px solid #e0a030;color:#5b3a00}
+.box.err{background:var(--err-bg);border-left:5px solid var(--err);color:#7a1810}
+.box.ok{background:#e8f4e9;border-left:5px solid var(--ok);color:#1d4d20}
+.box.info{background:#f0ebe1;border-left:5px solid var(--brown)}
+.box ul{margin:4px 0 0 18px;padding:0}
+section>.box{margin-bottom:18px}
+label.f{display:block;font-weight:bold;font-size:14px;margin:14px 0 4px;color:var(--text)}
+.field .hint{margin:2px 0 0}
+input[type=text],input[type=number],select,textarea{width:100%;padding:8px 10px;border:1px solid var(--field);border-radius:6px;background:#fff;font:14px Arial,Helvetica,sans-serif;color:var(--text)}
+input[type=text]:focus,input[type=number]:focus,select:focus,textarea:focus{outline:2px solid #c9a87f;outline-offset:0}
+input.bad{border-color:var(--err);background:#fff6f5}
+.radios{display:flex;flex-wrap:wrap;gap:6px 18px;margin:2px 0}
+.radios label,.check{font-weight:normal;font-size:14px;display:flex;gap:6px;align-items:center;cursor:pointer}
+.field.bool>label.check{font-weight:bold;margin-top:14px}
+details{margin-top:10px}
+summary{cursor:pointer;color:var(--brown);font-weight:bold;font-size:14px;padding:4px 0}
+.secttitle{color:var(--dark);margin:0 0 4px;font-size:19px;border-bottom:2px solid var(--line);padding-bottom:6px}
+textarea.yaml{height:360px;font:12.5px Consolas,Menlo,monospace;white-space:pre;background:#fff}
+table.metrics{border-collapse:collapse;width:100%;font-size:14px}
+table.metrics th,table.metrics td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right}
+table.metrics th:first-child,table.metrics td:first-child{text-align:left}
+table.metrics thead th{background:#f1e9db;color:var(--dark)}
+.kpis{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.kpi{flex:1 1 130px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-align:center}
+.kpi b{display:block;font-size:22px;color:var(--dark)}
+.kpi span{font-size:12px;color:var(--muted)}
+.imgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.imgs figure{margin:0;text-align:center}
+.imgs img{max-width:100%;border:1px solid var(--line);border-radius:8px;background:#fff}
+.imgs figcaption{font-size:13px;color:var(--muted);margin-top:4px}
+.scroll{overflow-x:auto}
+.status{font-size:14px;color:var(--muted);min-height:1.3em}
+ol.plain,ul.plain{margin:6px 0 6px 20px;padding:0}
+footer{text-align:center;color:var(--muted);font-size:12.5px;padding:0 14px 30px}
+@media (max-width:640px){header{padding:14px 12px 6px}.langs{position:static;justify-content:center;margin-top:8px}.card{padding:16px}.step{gap:10px}h2{font-size:23px}}
+</style>
+</head>
+<body data-os="win">
+<noscript><div style="padding:20px;text-align:center;color:#b3261e">Cette page nécessite JavaScript / This page requires JavaScript.</div></noscript>
+
+<header>
+  <h1 class="brand">Poinçon LAB</h1>
+  <p class="subtitle" data-i18n="app.subtitle"></p>
+  <div class="langs" role="group" aria-label="Langue / Language">
+    <button type="button" class="flag" data-lang="fr" title="Français" aria-label="Français">
+      <svg viewBox="0 0 3 2" xmlns="http://www.w3.org/2000/svg"><rect width="1" height="2" fill="#0055A4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#EF4135"/></svg>
+    </button>
+    <button type="button" class="flag" data-lang="en" title="English" aria-label="English">
+      <svg viewBox="0 0 60 30" xmlns="http://www.w3.org/2000/svg"><clipPath id="uk-s"><path d="M0,0 v30 h60 v-30 z"/></clipPath><clipPath id="uk-t"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath><g clip-path="url(#uk-s)"><path d="M0,0 v30 h60 v-30 z" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#uk-t)" stroke="#C8102E" stroke-width="4"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></g></svg>
+    </button>
+  </div>
+</header>
+
+<nav aria-label="Navigation"><div class="nav-inner">
+  <button type="button" class="tabbtn" data-tab="install" data-i18n="tab.install"></button>
+  <button type="button" class="tabbtn" data-tab="test" data-i18n="tab.test"></button>
+  <button type="button" class="tabbtn" data-tab="config" data-i18n="tab.config"></button>
+  <button type="button" class="tabbtn" data-tab="train" data-i18n="tab.train"></button>
+  <button type="button" class="tabbtn" data-tab="results" data-i18n="tab.results"></button>
+</div></nav>
+
+<main>
+
+<!-- ============================ 1. INSTALL ============================ -->
+<section id="tab-install" class="tab">
+  <h2 data-i18n="install.title"></h2>
+  <div class="card">
+    <p data-i18n-html="install.intro_h"></p>
+    <div class="ospick"><b data-i18n="os.label"></b>&nbsp;
+      <button type="button" class="pill" data-os="win">Windows</button><button type="button" class="pill" data-os="mac">macOS</button><button type="button" class="pill" data-os="linux">Linux</button>
+    </div>
+  </div>
+
+  <div class="card step"><div class="num">1</div><div class="body">
+    <h3 data-i18n="s1.title"></h3>
+    <p class="os-win" data-i18n-html="s1.win_h"></p>
+    <p class="os-mac" data-i18n-html="s1.mac_h"></p>
+    <p class="os-linux" data-i18n-html="s1.linux_h"></p>
+  </div></div>
+
+  <div class="card step"><div class="num">2</div><div class="body">
+    <h3 data-i18n="s2.title"></h3>
+    <p data-i18n-html="s2.intro_h"></p>
+    <p class="os-win" data-i18n-html="s2.win_h"></p>
+    <p class="os-mac" data-i18n-html="s2.mac_h"></p>
+    <p class="os-linux" data-i18n-html="s2.linux_h"></p>
+    <p data-i18n="s2.check"></p>
+    <div class="cmd os-win"><code>python --version</code><button type="button" class="copy" data-i18n="btn.copy"></button></div>
+    <div class="cmd os-unix"><code>python3 --version</code><button type="button" class="copy" data-i18n="btn.copy"></button></div>
+    <p class="hint os-win" data-i18n-html="s2.win_hint_h"></p>
+  </div></div>
+
+  <div class="card step"><div class="num">3</div><div class="body">
+    <h3 data-i18n="s3.title"></h3>
+    <p data-i18n="s3.desc"></p>
+    <div class="cmd os-win"><code>python -m venv .venv</code><button type="button" class="copy" data-i18n="btn.copy"></button></div>
+    <div class="cmd os-unix"><code>python3 -m venv .venv</code><button type="button" class="copy" data-i18n="btn.copy"></button></div>
+    <p class="hint os-win" data-i18n-html="s3.win_hint_h"></p>
+    <p class="hint os-linux" data-i18n-html="s3.linux_hint_h"></p>
+  </div></div>
+
+  <div class="card step"><div class="num">4</div><div class="body">
+    <h3 data-i18n="s4.title"></h3>
+    <p data-i18n-html="s4.desc_h"></p>
+    <div class="cmd os-win"><code>.venv\Scripts\activate</code><button type="button" class="copy" data-i18n="btn.copy"></button></div>
+    <div class="cmd os-unix"><code>source .venv/bin/activate</code><button type="button" class="copy" data-i18n="btn.copy"></button></div>
+    <p class="hint os-win" data-i18n="s4.win_hint"></p>
+  </div></div>
+
+  <div class="card step"><div class="num">5</div><div class="body">
+    <h3 data-i18n="s5.title"></h3>
+    <p data-i18n="s5.desc"></p>
+    <div class="cmd"><code>pip install -r requirements.txt</code><button type="button" class="copy" data-i18n="btn.copy"></button></div>
+    <div class="box info" data-i18n-html="s5.gpu_h"></div>
+  </div></div>
+
+  <div class="card step"><div class="num">6</div><div class="body">
+    <h3 data-i18n="s6.title"></h3>
+    <div class="cmd"><code>python -c "import torch; print(torch.__version__)"</code><button type="button" class="copy" data-i18n="btn.copy"></button></div>
+    <p data-i18n="s6.desc"></p>
+    <div class="box ok" data-i18n-html="s6.next_h"></div>
+  </div></div>
+</section>
+
+<!-- ============================ 2. TEST ============================ -->
+<section id="tab-test" class="tab">
+  <h2 data-i18n="test.title"></h2>
+  <div class="card">
+    <p data-i18n-html="test.desc_h"></p>
+    <p data-i18n="test.run"></p>
+    <div class="cmd"><code>python selftest.py</code><button type="button" class="copy" data-i18n="btn.copy"></button></div>
+    <p data-i18n-html="test.expect_h"></p>
+    <h3 data-i18n="test.problems"></h3>
+    <ul class="plain">
+      <li data-i18n-html="test.p1_h"></li>
+      <li data-i18n-html="test.p2_h"></li>
+      <li data-i18n-html="test.p3_h"></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================ 3. CONFIG ============================ -->
+<section id="tab-config" class="tab">
+  <h2 data-i18n="cfg.title"></h2>
+  <div class="card">
+    <p data-i18n-html="cfg.intro_h"></p>
+    <div class="btnrow">
+      <label class="btn secondary" style="margin:0"><input type="file" id="cfg-load" accept=".yaml,.yml,text/yaml,text/plain" hidden><span data-i18n="cfg.load"></span></label>
+      <button type="button" class="btn secondary" id="cfg-reset" data-i18n="cfg.reset"></button>
+    </div>
+    <div id="cfg-loadmsg" class="status"></div>
+  </div>
+  <div id="cfg-form"></div>
+  <div class="card">
+    <h3 data-i18n="cfg.out.title"></h3>
+    <div id="cfg-messages"></div>
+    <div class="btnrow">
+      <button type="button" class="btn" id="cfg-copy" data-i18n="btn.copyYaml"></button>
+      <button type="button" class="btn" id="cfg-download" data-i18n="btn.download"></button>
+    </div>
+    <div id="cfg-copymsg" class="status"></div>
+    <div class="box info"><b data-i18n="cfg.next.title"></b>
+      <ol class="plain">
+        <li data-i18n-html="cfg.next.1_h"></li>
+        <li data-i18n-html="cfg.next.2_h"></li>
+      </ol>
+    </div>
+    <details open><summary data-i18n="cfg.preview"></summary>
+      <textarea id="cfg-preview" class="yaml" readonly spellcheck="false"></textarea>
+    </details>
+  </div>
+</section>
+
+<!-- ============================ 4. TRAIN ============================ -->
+<section id="tab-train" class="tab">
+  <h2 data-i18n="train.title"></h2>
+  <div class="box warn" data-i18n-html="train.warn_h"></div>
+  <div class="card">
+    <h3 data-i18n="train.check.title"></h3>
+    <ul class="plain">
+      <li data-i18n-html="train.check.1_h"></li>
+      <li data-i18n-html="train.check.2_h"></li>
+      <li data-i18n-html="train.check.3_h"></li>
+    </ul>
+    <label class="f" for="cfg-name" data-i18n="train.cfgname"></label>
+    <input type="text" id="cfg-name" value="config.yaml">
+  </div>
+  <div class="card step"><div class="num">A</div><div class="body">
+    <h3 data-i18n="train.a.title"></h3>
+    <p data-i18n="train.a.desc"></p>
+    <label class="check"><input type="checkbox" id="opt-force"> <span data-i18n="train.a.force"></span></label>
+    <div class="cmd"><code id="cmd-prepare"></code><button type="button" class="copy" data-i18n="btn.copy"></button></div>
+    <p class="hint" data-i18n-html="train.a.after_h"></p>
+  </div></div>
+  <div class="card step"><div class="num">B</div><div class="body">
+    <h3 data-i18n="train.b.title"></h3>
+    <p data-i18n-html="train.b.desc_h"></p>
+    <label class="check"><input type="checkbox" id="opt-quick"> <span data-i18n="train.b.quick"></span></label>
+    <div class="cmd"><code id="cmd-train"></code><button type="button" class="copy" data-i18n="btn.copy"></button></div>
+    <p class="hint" data-i18n-html="train.b.after_h"></p>
+    <div class="box ok" data-i18n-html="train.b.next_h"></div>
+  </div></div>
+</section>
+
+<!-- ============================ 5. RESULTS ============================ -->
+<section id="tab-results" class="tab">
+  <h2 data-i18n="res.title"></h2>
+  <div class="card">
+    <p data-i18n-html="res.intro_h"></p>
+    <label class="btn" style="margin:6px 0"><input type="file" id="folder-input" webkitdirectory directory multiple hidden><span data-i18n="res.pick"></span></label>
+    <p class="hint" data-i18n="res.privacy"></p>
+    <div id="res-status" class="status"></div>
+    <label class="f" for="run-select" data-i18n="res.choose"></label>
+    <select id="run-select" disabled></select>
+  </div>
+  <div id="run-view" hidden></div>
+
+  <div class="card" id="export-card">
+    <h3 data-i18n="exp.title"></h3>
+    <p data-i18n-html="exp.desc_h"></p>
+    <label class="f" for="exp-run" data-i18n="exp.run"></label>
+    <input type="text" id="exp-run" placeholder="resnet34_20261225_101500">
+    <label class="f" for="exp-dsp" data-i18n="exp.dsp"></label>
+    <input type="text" id="exp-dsp" data-i18n-ph="exp.dsp_ph">
+    <p class="hint" data-i18n-html="exp.dsp_help_h"></p>
+    <p data-i18n="exp.check"></p>
+    <div class="cmd"><code id="cmd-export-check"></code><button type="button" class="copy" data-i18n="btn.copy"></button></div>
+    <p data-i18n="exp.install"></p>
+    <div class="cmd"><code id="cmd-export-install"></code><button type="button" class="copy" data-i18n="btn.copy"></button></div>
+    <div id="exp-norm" class="box warn" hidden data-i18n-html="exp.norm_h"></div>
+    <div class="box info" data-i18n-html="exp.notes_h"></div>
+  </div>
+</section>
+
+</main>
+<footer data-i18n="footer"></footer>
+<script>
+/* ===========================================================================
+   TRANSLATIONS  (French = default, English)
+   To add a language: copy the whole "en" block below under a new code (e.g. "es"),
+   translate the values (keep the keys, the {placeholders} and the <b>/<code> tags),
+   then add a flag button in the header: <button class="flag" data-lang="es">...</button>.
+   Keys ending in _h contain HTML and are inserted as HTML; all other values are plain text.
+   =========================================================================== */
+const I18N = {
+fr: {
+"app.subtitle": "Entraînement du classifieur ResNet34",
+"footer": "Cette page fonctionne entièrement dans votre navigateur : aucune donnée n'est envoyée sur Internet. Elle ne lance aucun programme : elle prépare les commandes à copier dans le terminal.",
+"tab.install": "1. Installation", "tab.test": "2. Test", "tab.config": "3. Configuration", "tab.train": "4. Entraînement", "tab.results": "5. Résultats",
+"btn.copy": "Copier", "btn.copied": "Copié ✓", "btn.copyYaml": "Copier le contenu du YAML", "btn.download": "Télécharger config.yaml",
+
+"install.title": "Installation (à faire une seule fois)",
+"install.intro_h": "Ces étapes préparent votre ordinateur. Il faut une connexion Internet et quelques minutes. Les commandes des cadres sombres <b>se copient</b> avec le bouton « Copier » puis <b>se collent dans le terminal</b> (touche Entrée pour valider).",
+"os.label": "Votre système :",
+"s1.title": "Installer Python",
+"s1.win_h": "Téléchargez Python (version 3.10 à 3.12 recommandée) sur <b>python.org/downloads</b> et lancez l'installateur. <b>Sur le premier écran, cochez « Add python.exe to PATH »</b>, puis cliquez sur « Install Now ».",
+"s1.mac_h": "Téléchargez l'installateur macOS (version 3.10 à 3.12 recommandée) sur <b>python.org/downloads</b> et lancez-le. Avec Homebrew : <code>brew install python</code>.",
+"s1.linux_h": "Python est souvent déjà installé. Sinon, sous Debian/Ubuntu : <code>sudo apt install python3 python3-venv python3-pip</code> (ou l'équivalent pour votre distribution).",
+"s2.title": "Ouvrir un terminal dans le dossier du projet",
+"s2.intro_h": "Le « dossier du projet » est celui qui contient cette page ainsi que les fichiers <code>train.py</code>, <code>config.yaml</code>, etc.",
+"s2.win_h": "Ouvrez le dossier dans l'Explorateur de fichiers, cliquez dans la barre d'adresse, tapez <code>cmd</code> puis appuyez sur Entrée : une fenêtre noire s'ouvre dans ce dossier.",
+"s2.mac_h": "Ouvrez l'application <b>Terminal</b>, tapez <code>cd </code> (avec un espace après), glissez-déposez le dossier du projet dans la fenêtre, puis appuyez sur Entrée.",
+"s2.linux_h": "Dans le gestionnaire de fichiers : clic droit dans le dossier puis « Ouvrir dans un terminal » (ou <code>cd /chemin/vers/le/dossier</code>).",
+"s2.check": "Vérifiez que Python est bien trouvé :",
+"s2.win_hint_h": "Si Windows répond que « python » n'est pas reconnu : fermez et rouvrez le terminal ; sinon essayez <code>py --version</code> (et utilisez alors <code>py</code> à la place de <code>python</code> pour l'étape suivante).",
+"s3.title": "Créer un environnement virtuel",
+"s3.desc": "Un environnement virtuel est un dossier nommé .venv qui contient les bibliothèques du projet, sans rien modifier d'autre sur votre ordinateur.",
+"s3.win_hint_h": "Si <code>python</code> n'est pas reconnu : <code>py -m venv .venv</code>.",
+"s3.linux_hint_h": "Message d'erreur « ensurepip is not available » : installez <code>python3-venv</code> (voir l'étape 1).",
+"s4.title": "Activer l'environnement virtuel",
+"s4.desc_h": "À refaire <b>à chaque nouvelle fenêtre de terminal</b>. Quand c'est actif, la ligne de commande commence par <code>(.venv)</code>.",
+"s4.win_hint": "Dans PowerShell, si un message indique que l'exécution de scripts est désactivée, utilisez plutôt l'« Invite de commandes » (cmd) comme à l'étape 2.",
+"s5.title": "Installer les bibliothèques",
+"s5.desc": "Cette commande télécharge tout ce dont le programme a besoin. Le téléchargement est volumineux (jusqu'à plusieurs Go selon le système, surtout PyTorch) : patientez jusqu'au retour de la ligne de commande.",
+"s5.gpu_h": "<b>Carte graphique NVIDIA ?</b> Pour l'utiliser, installez d'abord PyTorch avec la commande proposée sur <b>pytorch.org</b> (rubrique « Get started »), puis lancez la commande ci-dessus. Sans cela, l'entraînement utilise le processeur, ce qui est beaucoup plus lent.",
+"s6.title": "Vérifier l'installation",
+"s6.desc": "Un numéro de version doit s'afficher (par exemple 2.x.x). S'il y a un message d'erreur, vérifiez que l'environnement est activé (étape 4) et recommencez l'étape 5.",
+"s6.next_h": "Installation terminée. Passez à l'onglet <b>2. Test</b>.",
+
+"test.title": "Test de l'installation",
+"test.desc_h": "Ce test fabrique de petites images fictives, lance toute la chaîne (préparation, entraînement, évaluation) et vérifie que tout fonctionne. Il <b>n'utilise pas vos données</b> et dure quelques minutes.",
+"test.run": "Dans le terminal (environnement activé, dossier du projet), lancez :",
+"test.expect_h": "À la fin, le message <code>SELFTEST OK</code> doit s'afficher. La précision obtenue sur ces images fictives n'a pas de signification : seul le bon déroulement compte.",
+"test.problems": "En cas de problème",
+"test.p1_h": "<code>ModuleNotFoundError</code> ou « No module named … » : l'environnement n'est pas activé (étape 4) ou les bibliothèques ne sont pas installées (étape 5).",
+"test.p2_h": "<code>python</code> n'est pas reconnu : ouvrez un nouveau terminal dans le dossier du projet et refaites l'étape 4.",
+"test.p3_h": "Autre erreur : copiez les dernières lignes du message et transmettez-les à la personne qui maintient l'outil.",
+
+"cfg.title": "Configuration de l'entraînement",
+"cfg.intro_h": "Remplissez le formulaire : les valeurs par défaut conviennent à la plupart des cas, seuls <b>les chemins et les noms de colonnes</b> dépendent de vos données. Les réglages marqués « avancés » sont facultatifs. Vous pouvez aussi charger votre <code>config.yaml</code> actuel pour le modifier.",
+"cfg.load": "Charger mon config.yaml actuel", "cfg.reset": "Rétablir les valeurs par défaut",
+"cfg.loaded": "{n} réglage(s) lu(s) dans le fichier ; {m} non trouvé(s) (valeur par défaut conservée).",
+"cfg.loadfail": "Impossible de lire ce fichier.", "cfg.reset.done": "Valeurs par défaut rétablies.",
+"cfg.out.title": "Fichier obtenu", "cfg.preview": "Aperçu du contenu de config.yaml",
+"cfg.next.title": "Que faire ensuite ?",
+"cfg.next.1_h": "<b>Télécharger</b> : placez le fichier dans le dossier du projet en remplaçant l'ancien <code>config.yaml</code> (si le navigateur l'a renommé, par exemple « config (1).yaml », supprimez l'ancien et renommez le nouveau).",
+"cfg.next.2_h": "<b>Copier</b> : ouvrez votre <code>config.yaml</code> dans le Bloc-notes (ou un autre éditeur), sélectionnez tout (Ctrl+A), collez (Ctrl+V) et enregistrez.",
+"cfg.copied": "Contenu copié : collez-le dans votre config.yaml (Ctrl+V).",
+"cfg.copyfail": "La copie automatique a échoué : sélectionnez le texte de l'aperçu ci-dessous et copiez-le (Ctrl+C).",
+"cfg.downloaded": "Fichier téléchargé (dossier Téléchargements de votre navigateur).",
+"cfg.blocked": "Corrigez les erreurs ci-dessus pour activer la copie et le téléchargement.",
+"cfg.errors": "À corriger :", "cfg.warnings": "À savoir :", "cfg.valid": "Configuration valide.",
+"cfg.adv": "Réglages avancés (facultatif)",
+"sec.general": "Général", "sec.data": "Données", "sec.columns": "Colonnes du fichier CSV", "sec.prepare": "Préparation du jeu de données",
+"sec.preprocess": "Prétraitement des images", "sec.train": "Entraînement", "sec.augment": "Variations aléatoires (augmentation des données)",
+
+"f.run_name.l": "Nom de l'entraînement", "f.run_name.h": "Nom du sous-dossier de résultats dans « outputs ». Laissez vide pour un nom automatique (date et heure).",
+"f.data.images_dir.l": "Dossier des images", "f.data.images_dir.h": "Dossier contenant vos photos (les sous-dossiers sont inclus). Chemin relatif au dossier du projet, ou chemin complet.",
+"f.data.csv_path.l": "Fichier CSV d'annotations", "f.data.csv_path.h": "Une ligne par poinçon : nom de l'image, boîte, type.",
+"f.data.csv_sep.l": "Séparateur de colonnes du CSV", "f.data.csv_sep.h": "Souvent ; (point-virgule) ou , (virgule).",
+"f.data.csv_encoding.l": "Encodage du fichier CSV", "f.data.csv_encoding.h": "utf-8 dans la plupart des cas. Essayez latin-1 si les accents sont illisibles.",
+"f.data.csv_decimal.l": "Séparateur décimal du CSV", "f.data.csv_decimal.h": "Point ou virgule dans les nombres (coordonnées).",
+"f.data.columns.image.l": "Colonne : nom de l'image", "f.data.columns.image.h": "Nom exact de la colonne dans votre CSV (majuscules et espaces compris).",
+"f.data.columns.x_center.l": "Colonne : centre X de la boîte", "f.data.columns.x_center.h": "Valeurs entre 0 et 1 (fraction de la largeur de l'image). Si votre CSV contient des coins (X gauche/droite…), utilisez d'abord convert_corner_coordinates.py.",
+"f.data.columns.y_center.l": "Colonne : centre Y de la boîte", "f.data.columns.y_center.h": "Valeurs entre 0 et 1 (fraction de la hauteur).",
+"f.data.columns.width.l": "Colonne : largeur de la boîte", "f.data.columns.width.h": "Valeurs entre 0 et 1.",
+"f.data.columns.height.l": "Colonne : hauteur de la boîte", "f.data.columns.height.h": "Valeurs entre 0 et 1.",
+"f.data.columns.class_id.l": "Colonne : type de poinçon", "f.data.columns.class_id.h": "L'identifiant à 4 chiffres que le réseau doit apprendre à reconnaître (par exemple 2012).",
+"f.data.columns.group.l": "Colonne : tesson (facultatif)", "f.data.columns.group.h": "Les photos d'un même tesson restent dans le même lot (apprentissage ou test), ce qui évite de surestimer la qualité. Laissez vide si inconnu.",
+"f.data.class_regex.l": "Format des identifiants valides", "f.data.class_regex.h": "Les identifiants qui ne correspondent pas (par exemple « 106 » ou un chiffre seul) sont écartés et listés dans dropped_rows.csv. Par défaut : 4 chiffres, le premier de 1 à 9.",
+"f.data.ignore_groups.l": "Valeurs de tesson signifiant « inconnu »", "f.data.ignore_groups.h": "Séparées par des virgules (par défaut 0). Une cellule vide est toujours considérée comme inconnue.",
+"f.data.min_box_px.l": "Taille minimale d'une boîte (pixels)", "f.data.min_box_px.h": "Les boîtes plus petites sont écartées.",
+"f.data.square_crop.l": "Recadrer en carré les images non carrées", "f.data.square_crop.h": "Comme le fait l'application : recadrage centré sur le plus petit côté.",
+"f.data.coordinates_relative_to.l": "Les coordonnées se rapportent à…", "f.data.coordinates_relative_to.h": "Ne concerne que les images non carrées. Pour « l'image originale », la conversion vers le carré est automatique.",
+"o.data.coordinates_relative_to.original": "l'image telle que fournie (recommandé)", "o.data.coordinates_relative_to.square": "l'image déjà recadrée en carré",
+"f.data.min_visible_fraction.l": "Part minimale d'une boîte restant visible", "f.data.min_visible_fraction.h": "Après le recadrage carré, une boîte dont moins de cette part reste dans l'image est écartée (0,7 = 70 %).",
+"f.data.row_filters.l": "Filtres de lignes", "f.data.row_filters.h": "Ne garder que certaines lignes, au format JSON. Exemple : {\"Die visible\": [1]}. Laissez {} pour tout garder.",
+"f.prepare.out_dir.l": "Dossier du jeu de données préparé", "f.prepare.out_dir.h": "Les vignettes et la répartition y sont enregistrées.",
+"f.prepare.margin.l": "Marge autour des boîtes", "f.prepare.margin.h": "Contexte conservé autour de chaque boîte, utilisé par les variations aléatoires de l'entraînement (0,3 = 30 %).",
+"f.prepare.max_crop_side.l": "Taille maximale des vignettes (pixels)", "f.prepare.max_crop_side.h": "0 = pas de limite. Les vignettes plus grandes sont réduites pour économiser de l'espace disque.",
+"f.prepare.crop_format.l": "Format des vignettes", "f.prepare.crop_format.h": "png : sans perte ; jpg : plus léger.",
+"f.prepare.val_fraction.l": "Part de validation", "f.prepare.val_fraction.h": "Part des vignettes servant à choisir la meilleure époque (0,15 = 15 %).",
+"f.prepare.test_fraction.l": "Part de test", "f.prepare.test_fraction.h": "Part réservée à l'évaluation finale, jamais utilisée pour apprendre (0,15 = 15 %).",
+"f.prepare.seed.l": "Graine de la répartition", "f.prepare.seed.h": "Une autre valeur donne une autre répartition aléatoire ; la même valeur redonne la même.",
+"f.prepare.rare_class_min_samples.l": "Exemples minimum pour évaluer un type", "f.prepare.rare_class_min_samples.h": "Les types ayant moins d'exemples servent uniquement à l'apprentissage.",
+"f.preprocess.input_size.l": "Taille d'entrée du réseau (pixels)", "f.preprocess.input_size.h": "224 est la valeur de l'application : ne la changez pas sans raison précise.",
+"f.preprocess.imagenet_normalize.l": "Normalisation ImageNet", "f.preprocess.imagenet_normalize.h": "Laissez désactivé pour rester compatible avec l'application actuelle. L'activer exige de modifier le code de l'application (voir le README).",
+"f.train.outputs_dir.l": "Dossier des résultats", "f.train.outputs_dir.h": "Chaque entraînement crée un sous-dossier ici.",
+"f.train.init_from.l": "Point de départ du modèle", "f.train.init_from.h": "« ImageNet » télécharge des poids pré-entraînés au premier lancement (Internet nécessaire) : c'est le meilleur choix en général.",
+"o.train.init_from.imagenet": "Pré-entraîné ImageNet (recommandé)", "o.train.init_from.none": "Depuis zéro", "o.train.init_from.path": "Reprendre un modèle existant (.pth)",
+"f.train.init_from_path.l": "Chemin du fichier .pth de départ",
+"f.train.epochs.l": "Nombre d'époques", "f.train.epochs.h": "Nombre de passages complets sur les images d'apprentissage. Davantage d'époques = plus long.",
+"f.train.batch_size.l": "Taille de lot", "f.train.batch_size.h": "Images traitées à la fois. Diminuez (par exemple 16) si la mémoire est insuffisante.",
+"f.train.lr.l": "Taux d'apprentissage", "f.train.lr.h": "Vitesse d'apprentissage. 0,001 convient généralement.",
+"f.train.backbone_lr_mult.l": "Facteur de vitesse du corps du réseau", "f.train.backbone_lr_mult.h": "0,2 : la partie pré-entraînée apprend plus doucement que la dernière couche. Mettez 1 si le point de départ est « Depuis zéro ».",
+"f.train.weight_decay.l": "Régularisation (weight decay)", "f.train.weight_decay.h": "Limite le sur-apprentissage.",
+"f.train.warmup_epochs.l": "Époques d'échauffement", "f.train.warmup_epochs.h": "Début d'entraînement avec une vitesse progressive.",
+"f.train.label_smoothing.l": "Lissage des étiquettes", "f.train.label_smoothing.h": "Entre 0 et 0,2 ; réduit l'excès de confiance du modèle.",
+"f.train.class_balance.l": "Rééquilibrage des types rares", "f.train.class_balance.h": "sqrt : les types rares sont présentés plus souvent (recommandé) ; inverse : équilibre total ; none : aucun.",
+"f.train.select_metric.l": "Critère du meilleur modèle", "f.train.select_metric.h": "Mesure faite sur la validation pour garder la meilleure époque (top3 = bonne réponse parmi 3 suggestions).",
+"f.train.patience.l": "Patience (arrêt anticipé)", "f.train.patience.h": "Arrêt si aucune amélioration pendant ce nombre d'époques (0 = ne jamais s'arrêter avant la fin).",
+"f.train.num_workers.l": "Processus de chargement des images", "f.train.num_workers.h": "2 convient en général. Mettez 0 en cas d'erreur « multiprocessing » (surtout sous Windows).",
+"f.train.amp.l": "Précision mixte (carte graphique)", "f.train.amp.h": "Accélère l'entraînement sur carte graphique NVIDIA ; sans effet sur le processeur.",
+"f.train.seed.l": "Graine d'entraînement", "f.train.seed.h": "Pour obtenir des résultats reproductibles.",
+"f.train.device.l": "Matériel de calcul", "f.train.device.h": "auto : carte graphique si elle est disponible, sinon processeur (cpu).",
+"f.train.augment.rotate_deg.l": "Rotation aléatoire maximale (degrés)", "f.train.augment.rotate_deg.h": "Simule des poinçons légèrement inclinés.",
+"f.train.augment.box_jitter.l": "Variation aléatoire de la boîte", "f.train.augment.box_jitter.h": "Décale et redimensionne légèrement la boîte, comme les imprécisions de la détection YOLO (0,10 = 10 %).",
+"f.train.augment.brightness.l": "Variation de luminosité", "f.train.augment.brightness.h": "Entre 0 et 1.",
+"f.train.augment.contrast.l": "Variation de contraste", "f.train.augment.contrast.h": "Entre 0 et 1.",
+"f.train.augment.saturation.l": "Variation de saturation", "f.train.augment.saturation.h": "Entre 0 et 1.",
+"f.train.augment.blur_p.l": "Probabilité de flou", "f.train.augment.blur_p.h": "Entre 0 et 1 (0,2 = 20 % des images).",
+"f.train.augment.hflip.l": "Retournement horizontal (miroir)", "f.train.augment.hflip.h": "À laisser désactivé : un poinçon en miroir pourrait être un autre poinçon. Ne l'activez qu'avec l'accord d'un expert.",
+"err.required": "« {f} » est obligatoire.",
+"err.int": "« {f} » doit être un nombre entier supérieur ou égal à {min}.",
+"err.num": "« {f} » doit être un nombre compris entre {min} et {max}.",
+"err.regex": "« {f} » n'est pas une expression régulière valide.",
+"err.json": "« {f} » doit être au format JSON (par exemple {\"Die visible\": [1]}) ou {}.",
+"err.fractions": "La part de validation + la part de test doit être inférieure à 1.",
+"err.initpath": "Indiquez le chemin du fichier .pth de départ.",
+"warn.norm": "Normalisation ImageNet activée : le code de l'application (run_ML.py) doit être modifié, sinon les prédictions seront fausses (voir le README).",
+"warn.noval": "Part de validation à 0 : il n'y aura pas de choix de la meilleure époque (la dernière est conservée).",
+"warn.notest": "Part de test à 0 : vous ne pourrez pas mesurer la qualité sur des images jamais vues.",
+"warn.bigfrac": "Validation + test dépassent 50 % : il restera peu d'images pour apprendre.",
+"warn.hflip": "Le retournement miroir est activé : assurez-vous qu'un poinçon en miroir est bien le même poinçon.",
+"warn.scratch": "Départ « depuis zéro » avec un facteur du corps du réseau inférieur à 1 : mettez 1 pour que tout le réseau apprenne à vitesse normale.",
+
+"train.title": "Préparation et entraînement",
+"train.warn_h": "<b>⚠ Attention : cette étape peut être longue</b>, de quelques minutes à plusieurs heures selon le nombre d'images, la présence d'une carte graphique et le nombre d'époques. <b>Ne fermez pas le terminal</b> pendant l'exécution et empêchez la mise en veille de l'ordinateur. Faites d'abord un test rapide (option de l'étape B).",
+"train.check.title": "Avant de commencer",
+"train.check.1_h": "Le terminal est ouvert dans le dossier du projet et l'environnement est activé (ligne de commande commençant par <code>(.venv)</code>, voir l'onglet 1).",
+"train.check.2_h": "Votre <code>config.yaml</code> est enregistré dans le dossier du projet (onglet 3).",
+"train.check.3_h": "Vos images et votre CSV se trouvent aux emplacements indiqués dans la configuration.",
+"train.cfgname": "Nom du fichier de configuration à utiliser",
+"train.a.title": "Préparer le jeu de données",
+"train.a.desc": "Vérifie le CSV, découpe chaque poinçon annoté en vignette et fige la répartition apprentissage / validation / test.",
+"train.a.force": "Reconstruire un jeu de données déjà préparé (--force). Attention : cela modifie le jeu de test.",
+"train.a.after_h": "Lisez le résumé affiché. Les lignes du CSV qui n'ont pas été utilisées sont listées avec la raison dans <code>work/dataset/dropped_rows.csv</code> ; les vignettes sont classées par type dans <code>work/dataset/crops</code> (utile pour repérer des erreurs d'étiquetage).",
+"train.b.title": "Lancer l'entraînement",
+"train.b.desc_h": "Entraîne le réseau et enregistre les résultats dans <code>outputs/&lt;nom de l'entraînement&gt;</code>.",
+"train.b.quick": "Test rapide : 3 époques seulement, pour vérifier que tout fonctionne avant le vrai entraînement.",
+"train.b.after_h": "Chaque ligne « epoch … » indique l'avancement ; une étoile (*) signale une amélioration sur la validation. Si l'entraînement est interrompu, relancez-le : il recommence au début.",
+"train.b.next_h": "Quand le message « RESULT » apparaît, passez à l'onglet <b>5. Résultats</b>.",
+
+"res.title": "Résultats des entraînements",
+"res.intro_h": "Cliquez sur le bouton, puis choisissez le dossier <code>outputs</code> (situé à côté de cette page, dans le dossier du projet).",
+"res.pick": "Choisir le dossier « outputs »",
+"res.privacy": "Votre navigateur peut demander s'il doit « téléverser » les fichiers : répondez oui, rien n'est envoyé sur Internet, les fichiers sont seulement lus sur votre ordinateur.",
+"res.choose": "Entraînement à afficher",
+"res.none": "Aucun entraînement trouvé dans ce dossier. Vérifiez que vous avez choisi le dossier « outputs ».",
+"res.found": "{n} entraînement(s) trouvé(s).",
+"res.eval_only": "évaluation seule",
+"res.ready": "Prêt à être installé : best_resnet34_weights.pth et label_encoder.pkl sont présents.",
+"res.notready": "Fichiers du modèle absents : ce dossier ne peut pas être installé dans l'application.",
+"res.k.best": "Meilleure époque", "res.k.classes": "Types de poinçons", "res.k.train": "Vignettes d'apprentissage", "res.k.val": "Vignettes de validation", "res.k.test": "Vignettes de test",
+"res.metrics": "Qualité du modèle",
+"res.explain_h": "Le <b>test</b> est la mesure la plus honnête : ces vignettes n'ont jamais servi à apprendre. L'application affiche 5 suggestions : le <b>top-5</b> correspond donc à ce que voit l'utilisateur.",
+"m.metric": "Mesure", "m.n": "Nombre de vignettes", "m.top1": "Bon type en 1re suggestion (top-1)", "m.top3": "Bon type parmi 3 suggestions (top-3)", "m.top5": "Bon type parmi 5 suggestions (top-5)",
+"m.family": "Bonne famille (1er chiffre)", "m.macro": "Rappel moyen par type", "m.loss": "Perte (plus bas = mieux)",
+"split.val": "Validation", "split.test": "Test", "split.train": "Apprentissage", "split.all": "Tout",
+"res.img.conf": "Matrice de confusion", "res.img.curves": "Courbes d'apprentissage", "res.img.missing": "image non disponible", "res.img.open": "Ouvrir en grand",
+"res.weak.title": "Types les moins bien reconnus", "res.weak.note": "Types ayant au moins {n} exemples, du moins bien au mieux reconnu.",
+"w.class": "Type", "w.n": "Exemples", "w.top1": "Top-1", "w.top5": "Top-5", "w.conf": "Souvent confondu avec",
+"res.cfg": "Réglages utilisés pour cet entraînement",
+"res.norm": "Ce modèle a été entraîné avec la normalisation ImageNet : le code de l'application doit être modifié avant de l'installer.",
+"exp.title": "Installer le modèle dans l'application",
+"exp.desc_h": "Cette commande vérifie que le modèle est lisible par l'application (Crop-Search-DSP), puis copie les <b>deux fichiers</b> <code>best_resnet34_weights.pth</code> et <code>label_encoder.pkl</code> dans son dossier <code>models</code>. Les anciens fichiers sont conservés (copies .bak). Le fichier <code>best.pt</code> de YOLO n'est pas touché.",
+"exp.run": "Nom du dossier d'entraînement", "exp.dsp": "Dossier de l'application (Crop-Search-DSP)", "exp.dsp_ph": "C:\\Users\\moi\\Crop-Search-DSP",
+"exp.dsp_help_h": "Windows : Maj + clic droit sur le dossier puis « Copier en tant que chemin d'accès » (les guillemets sont retirés automatiquement). macOS : clic droit en maintenant Option puis « Copier … comme nom de chemin ». Le dossier doit contenir <code>run_ML.py</code>.",
+"exp.check": "1) Vérifier seulement (rien n'est copié) :", "exp.install": "2) Vérifier et installer dans l'application :",
+"exp.norm_h": "⚠ Ce modèle utilise la normalisation ImageNet : modifiez d'abord <code>run_ML.py</code> dans l'application (voir le README), sinon les prédictions seront fausses.",
+"exp.notes_h": "Les deux fichiers vont <b>toujours ensemble</b> : ne mélangez jamais le <code>.pth</code> d'un entraînement avec le <code>.pkl</code> d'un autre. Si la vérification affiche « contract check OK », le modèle est utilisable. Redémarrez ensuite l'application."
+},
+
+en: {
+"app.subtitle": "ResNet34 classifier training",
+"footer": "This page runs entirely in your browser: no data is sent over the Internet. It does not launch any program: it prepares commands to copy into the terminal.",
+"tab.install": "1. Installation", "tab.test": "2. Test", "tab.config": "3. Configuration", "tab.train": "4. Training", "tab.results": "5. Results",
+"btn.copy": "Copy", "btn.copied": "Copied ✓", "btn.copyYaml": "Copy the YAML content", "btn.download": "Download config.yaml",
+
+"install.title": "Installation (one time only)",
+"install.intro_h": "These steps prepare your computer. You need an Internet connection and a few minutes. Dark boxes contain commands: <b>copy</b> them with the “Copy” button, then <b>paste them into the terminal</b> (press Enter to run).",
+"os.label": "Your system:",
+"s1.title": "Install Python",
+"s1.win_h": "Download Python (version 3.10 to 3.12 recommended) from <b>python.org/downloads</b> and run the installer. <b>On the first screen, tick “Add python.exe to PATH”</b>, then click “Install Now”.",
+"s1.mac_h": "Download the macOS installer (version 3.10 to 3.12 recommended) from <b>python.org/downloads</b> and run it. With Homebrew: <code>brew install python</code>.",
+"s1.linux_h": "Python is often already installed. Otherwise, on Debian/Ubuntu: <code>sudo apt install python3 python3-venv python3-pip</code> (or the equivalent for your distribution).",
+"s2.title": "Open a terminal in the project folder",
+"s2.intro_h": "The “project folder” is the one that contains this page and the files <code>train.py</code>, <code>config.yaml</code>, etc.",
+"s2.win_h": "Open the folder in File Explorer, click in the address bar, type <code>cmd</code> and press Enter: a black window opens in that folder.",
+"s2.mac_h": "Open the <b>Terminal</b> app, type <code>cd </code> (with a space after it), drag and drop the project folder into the window, then press Enter.",
+"s2.linux_h": "In your file manager: right-click inside the folder then “Open in Terminal” (or <code>cd /path/to/the/folder</code>).",
+"s2.check": "Check that Python is found:",
+"s2.win_hint_h": "If Windows says “python” is not recognised: close and reopen the terminal; otherwise try <code>py --version</code> (and then use <code>py</code> instead of <code>python</code> in the next step).",
+"s3.title": "Create a virtual environment",
+"s3.desc": "A virtual environment is a folder named .venv that holds the project's libraries without changing anything else on your computer.",
+"s3.win_hint_h": "If <code>python</code> is not recognised: <code>py -m venv .venv</code>.",
+"s3.linux_hint_h": "Error “ensurepip is not available”: install <code>python3-venv</code> (see step 1).",
+"s4.title": "Activate the virtual environment",
+"s4.desc_h": "To be repeated <b>in every new terminal window</b>. When active, the command line starts with <code>(.venv)</code>.",
+"s4.win_hint": "In PowerShell, if a message says that running scripts is disabled, use the “Command Prompt” (cmd) as in step 2 instead.",
+"s5.title": "Install the libraries",
+"s5.desc": "This command downloads everything the program needs. The download is large (up to several GB depending on the system, mostly PyTorch): wait until the command line comes back.",
+"s5.gpu_h": "<b>NVIDIA graphics card?</b> To use it, first install PyTorch with the command given on <b>pytorch.org</b> (“Get started” section), then run the command above. Without it, training uses the processor, which is much slower.",
+"s6.title": "Check the installation",
+"s6.desc": "A version number must be displayed (for example 2.x.x). If there is an error message, check that the environment is activated (step 4) and repeat step 5.",
+"s6.next_h": "Installation complete. Go to the <b>2. Test</b> tab.",
+
+"test.title": "Installation test",
+"test.desc_h": "This test builds a few fake pictures, runs the whole chain (preparation, training, evaluation) and checks that everything works. It <b>does not use your data</b> and takes a few minutes.",
+"test.run": "In the terminal (environment activated, project folder), run:",
+"test.expect_h": "At the end the message <code>SELFTEST OK</code> must appear. The accuracy obtained on these fake pictures is meaningless: only the smooth run matters.",
+"test.problems": "If something goes wrong",
+"test.p1_h": "<code>ModuleNotFoundError</code> or “No module named …”: the environment is not activated (step 4) or the libraries are not installed (step 5).",
+"test.p2_h": "<code>python</code> is not recognised: open a new terminal in the project folder and repeat step 4.",
+"test.p3_h": "Any other error: copy the last lines of the message and send them to the person maintaining the tool.",
+
+"cfg.title": "Training configuration",
+"cfg.intro_h": "Fill in the form: default values suit most cases, only <b>the paths and the column names</b> depend on your data. Settings marked “advanced” are optional. You can also load your current <code>config.yaml</code> to modify it.",
+"cfg.load": "Load my current config.yaml", "cfg.reset": "Restore default values",
+"cfg.loaded": "{n} setting(s) read from the file; {m} not found (default value kept).",
+"cfg.loadfail": "This file could not be read.", "cfg.reset.done": "Default values restored.",
+"cfg.out.title": "Resulting file", "cfg.preview": "Preview of the config.yaml content",
+"cfg.next.title": "What next?",
+"cfg.next.1_h": "<b>Download</b>: put the file in the project folder, replacing the old <code>config.yaml</code> (if your browser renamed it, e.g. “config (1).yaml”, delete the old one and rename the new one).",
+"cfg.next.2_h": "<b>Copy</b>: open your <code>config.yaml</code> in Notepad (or another editor), select all (Ctrl+A), paste (Ctrl+V) and save.",
+"cfg.copied": "Content copied: paste it into your config.yaml (Ctrl+V).",
+"cfg.copyfail": "Automatic copy failed: select the text in the preview below and copy it (Ctrl+C).",
+"cfg.downloaded": "File downloaded (your browser's Downloads folder).",
+"cfg.blocked": "Fix the errors above to enable copying and downloading.",
+"cfg.errors": "To fix:", "cfg.warnings": "Good to know:", "cfg.valid": "Valid configuration.",
+"cfg.adv": "Advanced settings (optional)",
+"sec.general": "General", "sec.data": "Data", "sec.columns": "CSV file columns", "sec.prepare": "Dataset preparation",
+"sec.preprocess": "Image preprocessing", "sec.train": "Training", "sec.augment": "Random variations (data augmentation)",
+
+"f.run_name.l": "Training name", "f.run_name.h": "Name of the results sub-folder inside “outputs”. Leave empty for an automatic name (date and time).",
+"f.data.images_dir.l": "Pictures folder", "f.data.images_dir.h": "Folder containing your photos (sub-folders are included). Path relative to the project folder, or a full path.",
+"f.data.csv_path.l": "Annotation CSV file", "f.data.csv_path.h": "One row per die: picture name, box, type.",
+"f.data.csv_sep.l": "CSV column separator", "f.data.csv_sep.h": "Often ; (semicolon) or , (comma).",
+"f.data.csv_encoding.l": "CSV file encoding", "f.data.csv_encoding.h": "utf-8 in most cases. Try latin-1 if accents are unreadable.",
+"f.data.csv_decimal.l": "CSV decimal separator", "f.data.csv_decimal.h": "Dot or comma in the numbers (coordinates).",
+"f.data.columns.image.l": "Column: picture name", "f.data.columns.image.h": "Exact name of the column in your CSV (capitals and spaces included).",
+"f.data.columns.x_center.l": "Column: box centre X", "f.data.columns.x_center.h": "Values between 0 and 1 (fraction of the picture width). If your CSV has corners (X left/right…), run convert_corner_coordinates.py first.",
+"f.data.columns.y_center.l": "Column: box centre Y", "f.data.columns.y_center.h": "Values between 0 and 1 (fraction of the picture height).",
+"f.data.columns.width.l": "Column: box width", "f.data.columns.width.h": "Values between 0 and 1.",
+"f.data.columns.height.l": "Column: box height", "f.data.columns.height.h": "Values between 0 and 1.",
+"f.data.columns.class_id.l": "Column: die type", "f.data.columns.class_id.h": "The 4-digit identifier the network must learn to recognise (for example 2012).",
+"f.data.columns.group.l": "Column: sherd (optional)", "f.data.columns.group.h": "Pictures of the same sherd stay in the same split (training or test), which avoids over-estimating quality. Leave empty if unknown.",
+"f.data.class_regex.l": "Valid identifier format", "f.data.class_regex.h": "Identifiers that do not match (for example “106” or a single digit) are dropped and listed in dropped_rows.csv. Default: 4 digits, the first from 1 to 9.",
+"f.data.ignore_groups.l": "Sherd values meaning “unknown”", "f.data.ignore_groups.h": "Comma-separated (default 0). An empty cell is always treated as unknown.",
+"f.data.min_box_px.l": "Minimum box size (pixels)", "f.data.min_box_px.h": "Smaller boxes are dropped.",
+"f.data.square_crop.l": "Crop non-square pictures to a square", "f.data.square_crop.h": "As the application does: centred crop on the shortest side.",
+"f.data.coordinates_relative_to.l": "Coordinates refer to…", "f.data.coordinates_relative_to.h": "Only matters for non-square pictures. With “the picture as supplied”, conversion to the square is automatic.",
+"o.data.coordinates_relative_to.original": "the picture as supplied (recommended)", "o.data.coordinates_relative_to.square": "the picture already cropped to a square",
+"f.data.min_visible_fraction.l": "Minimum visible share of a box", "f.data.min_visible_fraction.h": "After the square crop, a box with less than this share left inside the picture is dropped (0.7 = 70%).",
+"f.data.row_filters.l": "Row filters", "f.data.row_filters.h": "Keep only some rows, in JSON format. Example: {\"Die visible\": [1]}. Leave {} to keep everything.",
+"f.prepare.out_dir.l": "Prepared dataset folder", "f.prepare.out_dir.h": "The crops and the split are saved there.",
+"f.prepare.margin.l": "Margin around boxes", "f.prepare.margin.h": "Context kept around each box, used by the random variations during training (0.3 = 30%).",
+"f.prepare.max_crop_side.l": "Maximum crop size (pixels)", "f.prepare.max_crop_side.h": "0 = no limit. Larger crops are down-scaled to save disk space.",
+"f.prepare.crop_format.l": "Crop file format", "f.prepare.crop_format.h": "png: lossless; jpg: smaller.",
+"f.prepare.val_fraction.l": "Validation share", "f.prepare.val_fraction.h": "Share of the crops used to pick the best epoch (0.15 = 15%).",
+"f.prepare.test_fraction.l": "Test share", "f.prepare.test_fraction.h": "Share kept for the final evaluation, never used for learning (0.15 = 15%).",
+"f.prepare.seed.l": "Split seed", "f.prepare.seed.h": "Another value gives another random split; the same value gives the same split again.",
+"f.prepare.rare_class_min_samples.l": "Minimum examples to evaluate a type", "f.prepare.rare_class_min_samples.h": "Types with fewer examples are used for training only.",
+"f.preprocess.input_size.l": "Network input size (pixels)", "f.preprocess.input_size.h": "224 is the application's value: do not change it without a good reason.",
+"f.preprocess.imagenet_normalize.l": "ImageNet normalisation", "f.preprocess.imagenet_normalize.h": "Leave off to stay compatible with the current application. Turning it on requires changing the application's code (see the README).",
+"f.train.outputs_dir.l": "Results folder", "f.train.outputs_dir.h": "Each training creates a sub-folder here.",
+"f.train.init_from.l": "Model starting point", "f.train.init_from.h": "“ImageNet” downloads pre-trained weights on first run (Internet needed): usually the best choice.",
+"o.train.init_from.imagenet": "Pre-trained on ImageNet (recommended)", "o.train.init_from.none": "From scratch", "o.train.init_from.path": "Continue from an existing model (.pth)",
+"f.train.init_from_path.l": "Path of the starting .pth file",
+"f.train.epochs.l": "Number of epochs", "f.train.epochs.h": "Number of full passes over the training pictures. More epochs = longer.",
+"f.train.batch_size.l": "Batch size", "f.train.batch_size.h": "Pictures processed at once. Lower it (for example 16) if memory is insufficient.",
+"f.train.lr.l": "Learning rate", "f.train.lr.h": "Learning speed. 0.001 is usually fine.",
+"f.train.backbone_lr_mult.l": "Speed factor of the network body", "f.train.backbone_lr_mult.h": "0.2: the pre-trained part learns more slowly than the last layer. Use 1 if the starting point is “From scratch”.",
+"f.train.weight_decay.l": "Regularisation (weight decay)", "f.train.weight_decay.h": "Limits over-fitting.",
+"f.train.warmup_epochs.l": "Warm-up epochs", "f.train.warmup_epochs.h": "Start training with a gradually increasing speed.",
+"f.train.label_smoothing.l": "Label smoothing", "f.train.label_smoothing.h": "Between 0 and 0.2; reduces the model's over-confidence.",
+"f.train.class_balance.l": "Rebalancing of rare types", "f.train.class_balance.h": "sqrt: rare types are shown more often (recommended); inverse: full balance; none: nothing.",
+"f.train.select_metric.l": "Best-model criterion", "f.train.select_metric.h": "Measured on validation to keep the best epoch (top3 = right answer among 3 suggestions).",
+"f.train.patience.l": "Patience (early stopping)", "f.train.patience.h": "Stop if there is no improvement for this many epochs (0 = never stop early).",
+"f.train.num_workers.l": "Image-loading processes", "f.train.num_workers.h": "2 is usually fine. Use 0 if you get a “multiprocessing” error (mostly on Windows).",
+"f.train.amp.l": "Mixed precision (graphics card)", "f.train.amp.h": "Speeds up training on an NVIDIA graphics card; no effect on the processor.",
+"f.train.seed.l": "Training seed", "f.train.seed.h": "For reproducible results.",
+"f.train.device.l": "Compute device", "f.train.device.h": "auto: graphics card if available, otherwise processor (cpu).",
+"f.train.augment.rotate_deg.l": "Maximum random rotation (degrees)", "f.train.augment.rotate_deg.h": "Simulates slightly tilted dies.",
+"f.train.augment.box_jitter.l": "Random box variation", "f.train.augment.box_jitter.h": "Slightly shifts and rescales the box, like the imprecision of YOLO detections (0.10 = 10%).",
+"f.train.augment.brightness.l": "Brightness variation", "f.train.augment.brightness.h": "Between 0 and 1.",
+"f.train.augment.contrast.l": "Contrast variation", "f.train.augment.contrast.h": "Between 0 and 1.",
+"f.train.augment.saturation.l": "Saturation variation", "f.train.augment.saturation.h": "Between 0 and 1.",
+"f.train.augment.blur_p.l": "Blur probability", "f.train.augment.blur_p.h": "Between 0 and 1 (0.2 = 20% of the pictures).",
+"f.train.augment.hflip.l": "Horizontal flip (mirror)", "f.train.augment.hflip.h": "Leave off: a mirrored die could be a different die. Only enable it with an expert's approval.",
+"err.required": "“{f}” is required.",
+"err.int": "“{f}” must be a whole number greater than or equal to {min}.",
+"err.num": "“{f}” must be a number between {min} and {max}.",
+"err.regex": "“{f}” is not a valid regular expression.",
+"err.json": "“{f}” must be JSON (for example {\"Die visible\": [1]}) or {}.",
+"err.fractions": "Validation share + test share must be lower than 1.",
+"err.initpath": "Enter the path of the starting .pth file.",
+"warn.norm": "ImageNet normalisation is on: the application's code (run_ML.py) must be changed, otherwise predictions will be wrong (see the README).",
+"warn.noval": "Validation share is 0: the best epoch cannot be selected (the last one is kept).",
+"warn.notest": "Test share is 0: you will not be able to measure quality on unseen pictures.",
+"warn.bigfrac": "Validation + test exceed 50%: little data will be left for learning.",
+"warn.hflip": "Mirror flip is on: make sure a mirrored die really is the same die.",
+"warn.scratch": "Starting “from scratch” with a network-body factor below 1: set it to 1 so the whole network learns at normal speed.",
+
+"train.title": "Preparation and training",
+"train.warn_h": "<b>⚠ Warning: this step can take a long time</b>, from a few minutes to several hours depending on the number of pictures, whether a graphics card is available and the number of epochs. <b>Do not close the terminal</b> while it runs and prevent the computer from going to sleep. Do a quick test first (option in step B).",
+"train.check.title": "Before you start",
+"train.check.1_h": "The terminal is open in the project folder and the environment is activated (command line starting with <code>(.venv)</code>, see tab 1).",
+"train.check.2_h": "Your <code>config.yaml</code> is saved in the project folder (tab 3).",
+"train.check.3_h": "Your pictures and your CSV are where the configuration says they are.",
+"train.cfgname": "Configuration file name to use",
+"train.a.title": "Prepare the dataset",
+"train.a.desc": "Checks the CSV, cuts every annotated die into a crop and freezes the training / validation / test split.",
+"train.a.force": "Rebuild an already prepared dataset (--force). Warning: this changes the test set.",
+"train.a.after_h": "Read the summary that is displayed. CSV rows that were not used are listed with the reason in <code>work/dataset/dropped_rows.csv</code>; crops are sorted by type in <code>work/dataset/crops</code> (handy to spot labelling mistakes).",
+"train.b.title": "Start the training",
+"train.b.desc_h": "Trains the network and saves the results in <code>outputs/&lt;training name&gt;</code>.",
+"train.b.quick": "Quick test: only 3 epochs, to check that everything works before the real training.",
+"train.b.after_h": "Each “epoch …” line shows progress; a star (*) marks an improvement on validation. If the training is interrupted, run it again: it restarts from the beginning.",
+"train.b.next_h": "When the “RESULT” message appears, go to the <b>5. Results</b> tab.",
+
+"res.title": "Training results",
+"res.intro_h": "Click the button, then choose the <code>outputs</code> folder (next to this page, inside the project folder).",
+"res.pick": "Choose the “outputs” folder",
+"res.privacy": "Your browser may ask whether to “upload” the files: answer yes, nothing is sent over the Internet, the files are only read on your computer.",
+"res.choose": "Training to display",
+"res.none": "No training found in this folder. Check that you chose the “outputs” folder.",
+"res.found": "{n} training(s) found.",
+"res.eval_only": "evaluation only",
+"res.ready": "Ready to install: best_resnet34_weights.pth and label_encoder.pkl are present.",
+"res.notready": "Model files missing: this folder cannot be installed in the application.",
+"res.k.best": "Best epoch", "res.k.classes": "Die types", "res.k.train": "Training crops", "res.k.val": "Validation crops", "res.k.test": "Test crops",
+"res.metrics": "Model quality",
+"res.explain_h": "The <b>test</b> is the most honest measure: these crops were never used for learning. The application shows 5 suggestions, so <b>top-5</b> is what the user actually experiences.",
+"m.metric": "Measure", "m.n": "Number of crops", "m.top1": "Right type as 1st suggestion (top-1)", "m.top3": "Right type among 3 suggestions (top-3)", "m.top5": "Right type among 5 suggestions (top-5)",
+"m.family": "Right family (1st digit)", "m.macro": "Average recall per type", "m.loss": "Loss (lower = better)",
+"split.val": "Validation", "split.test": "Test", "split.train": "Training", "split.all": "All",
+"res.img.conf": "Confusion matrix", "res.img.curves": "Learning curves", "res.img.missing": "image not available", "res.img.open": "Open full size",
+"res.weak.title": "Least well recognised types", "res.weak.note": "Types with at least {n} examples, from worst to best recognised.",
+"w.class": "Type", "w.n": "Examples", "w.top1": "Top-1", "w.top5": "Top-5", "w.conf": "Often confused with",
+"res.cfg": "Settings used for this training",
+"res.norm": "This model was trained with ImageNet normalisation: the application's code must be changed before installing it.",
+"exp.title": "Install the model in the application",
+"exp.desc_h": "This command checks that the model can be read by the application (Crop-Search-DSP), then copies the <b>two files</b> <code>best_resnet34_weights.pth</code> and <code>label_encoder.pkl</code> into its <code>models</code> folder. Old files are kept (.bak copies). YOLO's <code>best.pt</code> is not touched.",
+"exp.run": "Training folder name", "exp.dsp": "Application folder (Crop-Search-DSP)", "exp.dsp_ph": "C:\\Users\\me\\Crop-Search-DSP",
+"exp.dsp_help_h": "Windows: Shift + right-click the folder then “Copy as path” (quotes are removed automatically). macOS: right-click while holding Option then “Copy … as Pathname”. The folder must contain <code>run_ML.py</code>.",
+"exp.check": "1) Check only (nothing is copied):", "exp.install": "2) Check and install in the application:",
+"exp.norm_h": "⚠ This model uses ImageNet normalisation: first change <code>run_ML.py</code> in the application (see the README), otherwise predictions will be wrong.",
+"exp.notes_h": "The two files <b>always go together</b>: never mix the <code>.pth</code> of one training with the <code>.pkl</code> of another. If the check prints “contract check OK”, the model is usable. Then restart the application."
+}
+};
+
+</script>
+<script>
+(function () {
+'use strict';
+
+const YAML_TEMPLATE = [
+  "# ============================================================================",
+  "#  ResNet34 training configuration  (the only file you normally need to edit)",
+  "#  Relative paths are relative to THIS file's folder. Any value can also be",
+  "#  overridden on the command line:  python train.py --set train.epochs=5",
+  "# ============================================================================",
+  "",
+  "run_name: {{run_name}}            # null -> resnet34_<date_time>; set a name to make runs easy to find",
+  "",
+  "data:",
+  "  images_dir: {{data.images_dir}}          # folder with the pictures (searched recursively)",
+  "  csv_path: {{data.csv_path}}     # one row per annotated die",
+  "  csv_sep: {{data.csv_sep}}",
+  "  csv_encoding: {{data.csv_encoding}}",
+  "  csv_decimal: {{data.csv_decimal}}",
+  "  # Column names in YOUR csv. Box coordinates must be normalised (0..1), YOLO style.",
+  "  columns:",
+  "    image: {{data.columns.image}}",
+  "    x_center: {{data.columns.x_center}}",
+  "    y_center: {{data.columns.y_center}}",
+  "    width: {{data.columns.width}}",
+  "    height: {{data.columns.height}}",
+  "    class_id: {{data.columns.class_id}}     # the fine die id the ResNet must predict, e.g. 2012",
+  "    group: {{data.columns.group}}                   # sherd id; pictures of one sherd never straddle train/val/test. null = none",
+  "  class_regex: {{data.class_regex}}        # valid die ids. Family-only labels (\"1\", \"6\") and typos (\"106\") are dropped",
+  "  ignore_groups: {{data.ignore_groups}}           # group values that mean \"unknown sherd\"",
+  "  min_box_px: {{data.min_box_px}}",
+  "  square_crop: {{data.square_crop}}                  # non-square pictures are centre-cropped to min(L, W), like the app does",
+  "  coordinates_relative_to: {{data.coordinates_relative_to}}  # original = box coordinates refer to the picture AS YOU SUPPLY IT (converted to the",
+  "                                     #   square automatically, offset (max-min)/2 on the long side); square = already done",
+  "  min_visible_fraction: {{data.min_visible_fraction}}          # box mostly in the cropped-away strip -> dropped (reported in dropped_rows.csv)",
+  "  row_filters: {{data.row_filters}}                    # e.g. {\"Die visible\": [1]} keeps only rows where that column is 1",
+  "",
+  "prepare:",
+  "  out_dir: {{prepare.out_dir}}",
+  "  margin: {{prepare.margin}}                        # context kept around each box, used by the augmentation",
+  "  max_crop_side: {{prepare.max_crop_side}}                 # bigger crops are down-scaled (0 = never); saves disk space",
+  "  crop_format: {{prepare.crop_format}}                   # png (lossless) | jpg (smaller)",
+  "  val_fraction: {{prepare.val_fraction}}",
+  "  test_fraction: {{prepare.test_fraction}}",
+  "  seed: {{prepare.seed}}",
+  "  rare_class_min_samples: {{prepare.rare_class_min_samples}}          # classes with fewer samples go to train only",
+  "",
+  "preprocess:",
+  "  input_size: {{preprocess.input_size}}",
+  "  imagenet_normalize: {{preprocess.imagenet_normalize}}          # false = identical to the app today. true needs a code change in the app (see README)",
+  "",
+  "train:",
+  "  outputs_dir: {{train.outputs_dir}}",
+  "  init_from: {{train.init_from}}                # imagenet | none | path/to/old_weights.pth (fine-tune an existing model)",
+  "  epochs: {{train.epochs}}",
+  "  batch_size: {{train.batch_size}}",
+  "  lr: {{train.lr}}",
+  "  backbone_lr_mult: {{train.backbone_lr_mult}}              # backbone learns lr*0.2; use 1.0 if init_from: none",
+  "  weight_decay: {{train.weight_decay}}",
+  "  warmup_epochs: {{train.warmup_epochs}}",
+  "  label_smoothing: {{train.label_smoothing}}",
+  "  class_balance: {{train.class_balance}}                # none | sqrt | inverse   (over-sample rare classes)",
+  "  select_metric: {{train.select_metric}}                # best epoch chosen on validation: top1 | top3 | top5 | loss",
+  "  patience: {{train.patience}}                       # stop after this many epochs without improvement (0 = never)",
+  "  num_workers: {{train.num_workers}}                     # 0 on Windows if you get multiprocessing errors",
+  "  amp: {{train.amp}}                          # mixed precision (GPU only)",
+  "  seed: {{train.seed}}",
+  "  device: {{train.device}}                       # auto | cpu | cuda",
+  "  augment:",
+  "    rotate_deg: {{train.augment.rotate_deg}}",
+  "    box_jitter: {{train.augment.box_jitter}}                 # random box shift/scale: YOLO boxes are never pixel-perfect",
+  "    brightness: {{train.augment.brightness}}",
+  "    contrast: {{train.augment.contrast}}",
+  "    saturation: {{train.augment.saturation}}",
+  "    blur_p: {{train.augment.blur_p}}",
+  "    hflip: {{train.augment.hflip}}                     # a mirrored die may be a different die: leave false unless an expert agrees"
+].join("\n") + "\n";
+
+
+const WEIGHTS = 'best_resnet34_weights.pth', ENCODER = 'label_encoder.pkl';
+const TABS = ['install', 'test', 'config', 'train', 'results'];
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+let lang = 'fr';
+
+function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode / blocked */ } }
+
+function t(key, params) {
+  let s = I18N[lang] && I18N[lang][key];
+  if (s === undefined) s = I18N.en[key];
+  if (s === undefined) s = key;
+  if (params) s = s.replace(/\{(\w+)\}/g, (m, k) => (params[k] !== undefined ? params[k] : m));
+  return s;
+}
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === 'class') e.className = v;
+    else if (k === 'text') e.textContent = v;
+    else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  kids.flat().forEach(c => { if (c == null || c === false) return; e.append(c.nodeType ? c : document.createTextNode(String(c))); });
+  return e;
+}
+function readText(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(String(r.result));
+    r.onerror = () => rej(r.error);
+    r.readAsText(file);
+  });
+}
+
+/* ============================== CONFIG FIELDS ============================== */
+const F = (p, type, def, o) => Object.assign({ p, type, def }, o || {});
+const FIELDS = [
+  F('run_name', 'text', null, { sec: 'general', nullable: true }),
+  F('data.images_dir', 'text', 'data/pictures', { sec: 'data' }),
+  F('data.csv_path', 'text', 'data/annotations.csv', { sec: 'data' }),
+  F('data.csv_sep', 'text', ';', { sec: 'data', quote: 'double' }),
+  F('data.square_crop', 'bool', true, { sec: 'data' }),
+  F('data.coordinates_relative_to', 'radio', 'original', { sec: 'data', opts: ['original', 'square'] }),
+  F('data.csv_encoding', 'text', 'utf-8', { sec: 'data', adv: true }),
+  F('data.csv_decimal', 'radio', '.', { sec: 'data', adv: true, opts: ['.', ','], quote: 'double' }),
+  F('data.class_regex', 'text', '^[1-9]\\d{3}$', { sec: 'data', adv: true, quote: 'single', regex: true }),
+  F('data.ignore_groups', 'list', ['', '0'], { sec: 'data', adv: true }),
+  F('data.min_box_px', 'int', 16, { sec: 'data', adv: true, min: 0 }),
+  F('data.min_visible_fraction', 'float', 0.7, { sec: 'data', adv: true, min: 0, max: 1 }),
+  F('data.row_filters', 'json', {}, { sec: 'data', adv: true }),
+  F('data.columns.image', 'text', 'Picture name/number', { sec: 'columns', quote: 'double' }),
+  F('data.columns.x_center', 'text', 'x_center', { sec: 'columns', quote: 'double' }),
+  F('data.columns.y_center', 'text', 'y_center', { sec: 'columns', quote: 'double' }),
+  F('data.columns.width', 'text', 'width', { sec: 'columns', quote: 'double' }),
+  F('data.columns.height', 'text', 'height', { sec: 'columns', quote: 'double' }),
+  F('data.columns.class_id', 'text', 'Die Type (clean)', { sec: 'columns', quote: 'double' }),
+  F('data.columns.group', 'text', 'Label', { sec: 'columns', quote: 'double', nullable: true }),
+  F('prepare.val_fraction', 'float', 0.15, { sec: 'prepare', min: 0, max: 0.9 }),
+  F('prepare.test_fraction', 'float', 0.15, { sec: 'prepare', min: 0, max: 0.9 }),
+  F('prepare.out_dir', 'text', 'work/dataset', { sec: 'prepare', adv: true }),
+  F('prepare.margin', 'float', 0.3, { sec: 'prepare', adv: true, min: 0, max: 2 }),
+  F('prepare.max_crop_side', 'int', 640, { sec: 'prepare', adv: true, min: 0 }),
+  F('prepare.crop_format', 'radio', 'png', { sec: 'prepare', adv: true, opts: ['png', 'jpg'] }),
+  F('prepare.seed', 'int', 42, { sec: 'prepare', adv: true, min: 0 }),
+  F('prepare.rare_class_min_samples', 'int', 3, { sec: 'prepare', adv: true, min: 0 }),
+  F('preprocess.input_size', 'int', 224, { sec: 'preprocess', adv: true, min: 32 }),
+  F('preprocess.imagenet_normalize', 'bool', false, { sec: 'preprocess', adv: true }),
+  F('train.init_from', 'initfrom', 'imagenet', { sec: 'train' }),
+  F('train.epochs', 'int', 40, { sec: 'train', min: 1 }),
+  F('train.batch_size', 'int', 32, { sec: 'train', min: 1 }),
+  F('train.device', 'radio', 'auto', { sec: 'train', opts: ['auto', 'cpu', 'cuda'] }),
+  F('train.outputs_dir', 'text', 'outputs', { sec: 'train', adv: true }),
+  F('train.lr', 'float', 0.001, { sec: 'train', adv: true, min: 1e-9, max: 10 }),
+  F('train.backbone_lr_mult', 'float', 0.2, { sec: 'train', adv: true, min: 1e-6, max: 10 }),
+  F('train.weight_decay', 'float', 0.0001, { sec: 'train', adv: true, min: 0, max: 1 }),
+  F('train.warmup_epochs', 'int', 2, { sec: 'train', adv: true, min: 0 }),
+  F('train.label_smoothing', 'float', 0.1, { sec: 'train', adv: true, min: 0, max: 0.9 }),
+  F('train.class_balance', 'radio', 'sqrt', { sec: 'train', adv: true, opts: ['none', 'sqrt', 'inverse'] }),
+  F('train.select_metric', 'radio', 'top1', { sec: 'train', adv: true, opts: ['top1', 'top3', 'top5', 'loss'] }),
+  F('train.patience', 'int', 12, { sec: 'train', adv: true, min: 0 }),
+  F('train.num_workers', 'int', 2, { sec: 'train', adv: true, min: 0 }),
+  F('train.amp', 'bool', true, { sec: 'train', adv: true }),
+  F('train.seed', 'int', 42, { sec: 'train', adv: true, min: 0 }),
+  F('train.augment.rotate_deg', 'float', 10, { sec: 'augment', adv: true, min: 0, max: 180 }),
+  F('train.augment.box_jitter', 'float', 0.1, { sec: 'augment', adv: true, min: 0, max: 0.5 }),
+  F('train.augment.brightness', 'float', 0.25, { sec: 'augment', adv: true, min: 0, max: 1 }),
+  F('train.augment.contrast', 'float', 0.25, { sec: 'augment', adv: true, min: 0, max: 1 }),
+  F('train.augment.saturation', 'float', 0.1, { sec: 'augment', adv: true, min: 0, max: 1 }),
+  F('train.augment.blur_p', 'float', 0.2, { sec: 'augment', adv: true, min: 0, max: 1 }),
+  F('train.augment.hflip', 'bool', false, { sec: 'augment', adv: true })
+];
+const SECTIONS = ['general', 'data', 'columns', 'prepare', 'preprocess', 'train', 'augment'];
+const FBY = Object.fromEntries(FIELDS.map(f => [f.p, f]));
+const idOf = p => 'fld-' + p.replace(/\./g, '-');
+
+/* ---- typed value <-> UI value ---- */
+function toUI(f, v) {
+  switch (f.type) {
+    case 'text': return v === null || v === undefined ? '' : String(v);
+    case 'int': case 'float': return String(v);
+    case 'bool': return !!v;
+    case 'radio': return String(v);
+    case 'list': return (v || []).filter(x => x !== '').join(', ');
+    case 'json': return v && typeof v === 'object' ? (Object.keys(v).length ? JSON.stringify(v) : '{}') : String(v || '{}');
+    default: return v;
+  }
+}
+const state = {};
+function defaultsState() {
+  for (const k of Object.keys(state)) delete state[k];
+  for (const f of FIELDS) {
+    if (f.type === 'initfrom') { state['train.init_from'] = 'imagenet'; state['_init_path'] = ''; }
+    else state[f.p] = toUI(f, f.def);
+  }
+}
+function defaultsTyped() {
+  const o = {};
+  for (const f of FIELDS) o[f.p] = f.type === 'initfrom' ? 'imagenet' : f.def;
+  return o;
+}
+
+/* ---- collect + validate ---- */
+function collect() {
+  const values = {}, errors = [], warnings = [];
+  const err = (p, key, params) => errors.push({ p, msg: t(key, Object.assign({ f: t('f.' + p + '.l') }, params || {})) });
+  for (const f of FIELDS) {
+    const raw = state[f.p];
+    switch (f.type) {
+      case 'text': {
+        const s = String(raw == null ? '' : raw).trim();
+        if (s === '') { if (f.nullable) values[f.p] = null; else { values[f.p] = s; err(f.p, 'err.required'); } }
+        else {
+          values[f.p] = s;
+          if (f.regex) { try { new RegExp(s); } catch (e) { err(f.p, 'err.regex'); } }
+        }
+        break;
+      }
+      case 'radio': values[f.p] = String(raw); break;
+      case 'bool': values[f.p] = !!raw; break;
+      case 'int': {
+        const s = String(raw).trim();
+        const n = /^-?\d+$/.test(s) ? Number(s) : NaN;
+        if (!(n >= f.min)) err(f.p, 'err.int', { min: f.min }); values[f.p] = n; break;
+      }
+      case 'float': {
+        const s = String(raw).trim().replace(',', '.');
+        const n = s !== '' && isFinite(Number(s)) ? Number(s) : NaN;
+        if (!(n >= f.min && n <= f.max)) err(f.p, 'err.num', { min: f.min, max: f.max }); values[f.p] = n; break;
+      }
+      case 'list': {
+        const items = String(raw || '').split(',').map(x => x.trim()).filter(x => x !== '');
+        values[f.p] = [''].concat(items); break;
+      }
+      case 'json': {
+        const s = String(raw || '').trim();
+        if (s === '') { values[f.p] = {}; break; }
+        try {
+          const o = JSON.parse(s);
+          if (o && typeof o === 'object' && !Array.isArray(o)) values[f.p] = o; else throw new Error('not an object');
+        } catch (e) { values[f.p] = {}; err(f.p, 'err.json'); }
+        break;
+      }
+      case 'initfrom': {
+        const mode = state['train.init_from'];
+        if (mode === 'path') {
+          const p = String(state['_init_path'] || '').trim();
+          if (!p) { err('train.init_from', 'err.initpath'); values[f.p] = ''; } else values[f.p] = p;
+        } else values[f.p] = mode;
+        break;
+      }
+    }
+  }
+  const vf = values['prepare.val_fraction'], tf = values['prepare.test_fraction'];
+  if (isFinite(vf) && isFinite(tf)) {
+    if (vf + tf >= 1) errors.push({ p: 'prepare.val_fraction', msg: t('err.fractions') });
+    else if (vf + tf > 0.5) warnings.push(t('warn.bigfrac'));
+    if (vf === 0) warnings.push(t('warn.noval'));
+    if (tf === 0) warnings.push(t('warn.notest'));
+  }
+  if (values['preprocess.imagenet_normalize']) warnings.push(t('warn.norm'));
+  if (values['train.augment.hflip']) warnings.push(t('warn.hflip'));
+  if (values['train.init_from'] === 'none' && values['train.backbone_lr_mult'] < 1) warnings.push(t('warn.scratch'));
+  return { values, errors, warnings };
+}
+
+/* ---- YAML writing ---- */
+const dq = s => '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
+const sq = s => "'" + String(s).replace(/'/g, "''") + "'";
+function yStr(s, style) {
+  if (style === 'double') return dq(s);
+  if (style === 'single') return sq(s);
+  const plain = /^[A-Za-z0-9_][A-Za-z0-9_.\/-]*$/.test(s)
+    && !/^(true|false|null|yes|no|on|off|y|n)$/i.test(s)
+    && !/^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/.test(s);
+  return plain ? s : sq(s);
+}
+function yNum(v) {
+  let s = String(v);
+  if (/e/i.test(s)) { // PyYAML only reads 1.0e-7, not 1e-7
+    let [m, e] = s.toLowerCase().split('e');
+    if (!m.includes('.')) m += '.0';
+    if (!/^[-+]/.test(e)) e = '+' + e;
+    s = m + 'e' + e;
+  }
+  return s;
+}
+function toFlow(v) {
+  if (v === null) return 'null';
+  if (typeof v === 'boolean') return String(v);
+  if (typeof v === 'number') return yNum(v);
+  if (typeof v === 'string') return dq(v);
+  if (Array.isArray(v)) return '[' + v.map(toFlow).join(', ') + ']';
+  return '{' + Object.entries(v).map(([k, x]) => dq(k) + ': ' + toFlow(x)).join(', ') + '}';
+}
+function fmtValue(f, v) {
+  if (v === null) return 'null';
+  switch (f.type) {
+    case 'text': return yStr(v, f.quote || 'auto');
+    case 'radio': return f.quote === 'double' ? dq(v) : yStr(v, 'auto');
+    case 'bool': return v ? 'true' : 'false';
+    case 'int': case 'float': return yNum(v);
+    case 'list': return '[' + v.map(dq).join(', ') + ']';
+    case 'json': return toFlow(v);
+    case 'initfrom': return v === 'imagenet' || v === 'none' ? v : yStr(v, 'auto');
+  }
+}
+function buildYaml(values) {
+  return YAML_TEMPLATE.replace(/\{\{([\w.]+)\}\}/g, (m, p) => fmtValue(FBY[p], values[p]));
+}
+
+/* ---- YAML reading (the small subset used by config.yaml) ---- */
+function stripComment(line) {
+  let q = null;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (q === "'") { if (c === "'") { if (line[i + 1] === "'") i++; else q = null; } }
+    else if (q === '"') { if (c === '\\') i++; else if (c === '"') q = null; }
+    else if (c === "'" || c === '"') q = c;
+    else if (c === '#' && (i === 0 || /\s/.test(line[i - 1]))) return line.slice(0, i);
+  }
+  return line;
+}
+function splitFlow(s) {
+  const out = []; let cur = '', q = null, depth = 0;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (q) { cur += c; if (q === '"' && c === '\\') { cur += s[++i] || ''; } else if (c === q) q = null; continue; }
+    if (c === '"' || c === "'") { q = c; cur += c; continue; }
+    if (c === '[' || c === '{') depth++;
+    if (c === ']' || c === '}') depth--;
+    if (c === ',' && depth === 0) { out.push(cur.trim()); cur = ''; continue; }
+    cur += c;
+  }
+  if (cur.trim() !== '') out.push(cur.trim());
+  return out;
+}
+function parseScalar(s) {
+  s = s.trim();
+  if (s[0] === '"') {
+    const m = /^"((?:[^"\\]|\\.)*)"/.exec(s);
+    if (m) { try { return JSON.parse('"' + m[1] + '"'); } catch (e) { return m[1].replace(/\\\\/g, '\\'); } }
+  }
+  if (s[0] === "'") { const m = /^'((?:[^']|'')*)'/.exec(s); if (m) return m[1].replace(/''/g, "'"); }
+  if (s[0] === '[' && s[s.length - 1] === ']') return splitFlow(s.slice(1, -1)).map(parseScalar);
+  if (s[0] === '{') return s; // flow mapping kept as text (row_filters)
+  if (/^(null|Null|NULL|~)$/.test(s)) return null;
+  if (/^(true|True|TRUE)$/.test(s)) return true;
+  if (/^(false|False|FALSE)$/.test(s)) return false;
+  if (/^[-+]?\d+$/.test(s)) return Number(s);
+  if (/^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/.test(s)) return Number(s);
+  return s;
+}
+function parseYaml(text) {
+  const root = {}, stack = [{ indent: -1, obj: root }];
+  for (const raw of text.split(/\r?\n/)) {
+    const line = stripComment(raw).replace(/\s+$/, '');
+    if (!line.trim()) continue;
+    const m = /^(\s*)([A-Za-z0-9_.-]+):(?:\s+(.*))?$/.exec(line);
+    if (!m) continue;
+    const indent = m[1].length, key = m[2], rest = (m[3] || '').trim();
+    while (stack.length > 1 && stack[stack.length - 1].indent >= indent) stack.pop();
+    const parent = stack[stack.length - 1].obj;
+    if (rest === '') { const o = {}; parent[key] = o; stack.push({ indent, obj: o }); }
+    else parent[key] = parseScalar(rest);
+  }
+  return root;
+}
+function lookup(obj, path) {
+  let o = obj;
+  for (const k of path.split('.')) { if (o && typeof o === 'object' && k in o) o = o[k]; else return undefined; }
+  return o;
+}
+function applyParsed(parsed) {
+  let loaded = 0, missing = 0;
+  for (const f of FIELDS) {
+    const v = lookup(parsed, f.p);
+    let ok = false;
+    if (v !== undefined && !(typeof v === 'object' && v !== null && !Array.isArray(v) && f.type !== 'json')) {
+      switch (f.type) {
+        case 'text': if (v === null || typeof v !== 'object') { state[f.p] = toUI(f, v); ok = true; } break;
+        case 'radio': if (f.opts.includes(String(v))) { state[f.p] = String(v); ok = true; } break;
+        case 'bool': if (typeof v === 'boolean') { state[f.p] = v; ok = true; } break;
+        case 'int': case 'float': if (typeof v === 'number') { state[f.p] = String(v); ok = true; } break;
+        case 'list': if (Array.isArray(v)) { state[f.p] = toUI(f, v.map(String)); ok = true; } break;
+        case 'json': if (typeof v === 'string') { state[f.p] = v; ok = true; } else if (v && typeof v === 'object') { state[f.p] = JSON.stringify(v); ok = true; } break;
+        case 'initfrom':
+          if (v === 'imagenet' || v === 'none') { state['train.init_from'] = v; ok = true; }
+          else if (typeof v === 'string') { state['train.init_from'] = 'path'; state['_init_path'] = v; ok = true; }
+          break;
+      }
+    } else if (f.type === 'json' && v && typeof v === 'object') { state[f.p] = JSON.stringify(v); ok = true; }
+    if (ok) loaded++; else missing++;
+  }
+  return { loaded, missing };
+}
+
+/* ============================== CONFIG FORM ============================== */
+function fieldControl(f) {
+  const id = idOf(f.p);
+  const upd = () => refreshConfig();
+  switch (f.type) {
+    case 'text': case 'int': case 'float': {
+      const inp = h('input', { type: 'text', id, autocomplete: 'off', spellcheck: 'false' });
+      if (f.type !== 'text') inp.setAttribute('inputmode', 'decimal');
+      inp.value = state[f.p];
+      inp.addEventListener('input', () => { state[f.p] = inp.value; upd(); });
+      return inp;
+    }
+    case 'list': case 'json': {
+      const inp = h('input', { type: 'text', id, autocomplete: 'off', spellcheck: 'false' });
+      inp.value = state[f.p];
+      inp.addEventListener('input', () => { state[f.p] = inp.value; upd(); });
+      return inp;
+    }
+    case 'bool': {
+      const cb = h('input', { type: 'checkbox', id });
+      cb.checked = !!state[f.p];
+      cb.addEventListener('change', () => { state[f.p] = cb.checked; upd(); });
+      return cb;
+    }
+    case 'radio': {
+      const box = h('div', { class: 'radios', id });
+      for (const o of f.opts) {
+        const r = h('input', { type: 'radio', name: 'r-' + f.p, value: o });
+        r.checked = state[f.p] === o;
+        r.addEventListener('change', () => { if (r.checked) { state[f.p] = o; upd(); } });
+        const label = I18N.en['o.' + f.p + '.' + o] !== undefined ? t('o.' + f.p + '.' + o) : o;
+        box.append(h('label', {}, r, ' ', label));
+      }
+      return box;
+    }
+    case 'initfrom': {
+      const box = h('div', { id });
+      const path = h('input', { type: 'text', id: id + '-path', autocomplete: 'off', spellcheck: 'false' });
+      path.value = state['_init_path'];
+      path.addEventListener('input', () => { state['_init_path'] = path.value; upd(); });
+      const radios = h('div', { class: 'radios' });
+      for (const o of ['imagenet', 'none', 'path']) {
+        const r = h('input', { type: 'radio', name: 'r-init', value: o });
+        r.checked = state['train.init_from'] === o;
+        r.addEventListener('change', () => { if (r.checked) { state['train.init_from'] = o; pathWrap.hidden = o !== 'path'; upd(); } });
+        radios.append(h('label', {}, r, ' ', t('o.train.init_from.' + o)));
+      }
+      const pathWrap = h('div', {}, h('label', { class: 'f', for: id + '-path', text: t('f.train.init_from_path.l') }), path);
+      pathWrap.hidden = state['train.init_from'] !== 'path';
+      box.append(radios, pathWrap);
+      return box;
+    }
+  }
+}
+function renderForm() {
+  const host = $('#cfg-form');
+  host.textContent = '';
+  for (const sec of SECTIONS) {
+    const fields = FIELDS.filter(f => f.sec === sec);
+    const card = h('div', { class: 'card' }, h('h3', { class: 'secttitle', text: t('sec.' + sec) }));
+    const mk = f => {
+      const wrap = h('div', { class: 'field' + (f.type === 'bool' ? ' bool' : '') });
+      const ctl = fieldControl(f);
+      if (f.type === 'bool') wrap.append(h('label', { class: 'check', for: idOf(f.p) }, ctl, ' ', t('f.' + f.p + '.l')));
+      else wrap.append(h('label', { class: 'f', for: f.type === 'radio' || f.type === 'initfrom' ? null : idOf(f.p), text: t('f.' + f.p + '.l') }), ctl);
+      wrap.append(h('p', { class: 'hint', text: t('f.' + f.p + '.h') }));
+      return wrap;
+    };
+    fields.filter(f => !f.adv).forEach(f => card.append(mk(f)));
+    const adv = fields.filter(f => f.adv);
+    if (adv.length) {
+      const d = h('details', {}, h('summary', { text: t('cfg.adv') }));
+      adv.forEach(f => d.append(mk(f)));
+      card.append(d);
+    }
+    host.append(card);
+  }
+  refreshConfig();
+}
+let lastYaml = null;
+function refreshConfig() {
+  const { values, errors, warnings } = collect();
+  $$('#cfg-form input.bad').forEach(e => e.classList.remove('bad'));
+  errors.forEach(e => { const el = $('#' + idOf(e.p)) || $('#' + idOf(e.p) + '-path'); if (el && el.tagName === 'INPUT') el.classList.add('bad'); });
+  const box = $('#cfg-messages');
+  box.textContent = '';
+  if (errors.length) box.append(h('div', { class: 'box err' }, h('b', { text: t('cfg.errors') }), h('ul', {}, errors.map(e => h('li', { text: e.msg })))));
+  if (warnings.length) box.append(h('div', { class: 'box warn' }, h('b', { text: t('cfg.warnings') }), h('ul', {}, warnings.map(w => h('li', { text: w })))));
+  if (!errors.length && !warnings.length) box.append(h('div', { class: 'box ok', text: t('cfg.valid') }));
+  lastYaml = errors.length ? null : buildYaml(values);
+  $('#cfg-preview').value = lastYaml === null ? t('cfg.blocked') : lastYaml;
+  $('#cfg-copy').disabled = $('#cfg-download').disabled = lastYaml === null;
+  updateExport();
+}
+async function copyText(text) {
+  try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); return true; } } catch (e) { /* fall through */ }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand('copy'); ta.remove(); return ok;
+  } catch (e) { return false; }
+}
+function flash(el, key, ok) { el.textContent = t(key); el.style.color = ok ? 'var(--ok)' : 'var(--err)'; }
+
+/* ============================== COMMANDS ============================== */
+const q = s => (/[\s"'&|<>^]/.test(s) || s === '' ? '"' + s.replace(/"/g, '') + '"' : s);
+function cleanPath(p) {
+  p = p.trim().replace(/^["']+|["']+$/g, '').trim();
+  return p.length > 1 ? p.replace(/[\\/]+$/, '') : p;
+}
+function updateTrainCmds() {
+  const name = $('#cfg-name').value.trim() || 'config.yaml';
+  $('#cmd-prepare').textContent = 'python prepare_dataset.py --config ' + q(name) + ($('#opt-force').checked ? ' --force' : '');
+  $('#cmd-train').textContent = 'python train.py --config ' + q(name) + ($('#opt-quick').checked ? ' --set train.epochs=3 --set run_name=quick_test' : '');
+}
+let exportPrefix = 'outputs';
+function updateExport() {
+  const run = $('#exp-run').value.trim().replace(/^["']+|["']+$/g, '');
+  const dsp = cleanPath($('#exp-dsp').value);
+  const rel = exportPrefix + '/' + (run || (lang === 'fr' ? '<dossier-entrainement>' : '<training-folder>'));
+  const check = 'python export_for_dsp.py --run "' + rel + '"';
+  $('#cmd-export-check').textContent = check;
+  $('#cmd-export-install').textContent = check + ' --dsp-dir "' + (dsp || (lang === 'fr' ? '<dossier-Crop-Search-DSP>' : '<Crop-Search-DSP-folder>')) + '"';
+}
+
+/* ============================== RESULTS ============================== */
+const res = { runs: [], cur: null, urls: [] };
+const KEEP = /^(metrics\.json|meta\.json|per_class.*\.csv|confusion.*\.png|curves\.png|config_used\.yaml|best_resnet34_weights\.pth|label_encoder\.pkl)$/;
+function handleFolder(fileList) {
+  const dirs = new Map();
+  for (const f of Array.from(fileList)) {
+    const parts = (f.webkitRelativePath || f.name).split('/');
+    const name = parts.pop();
+    if (!KEEP.test(name)) continue;
+    const dir = parts.join('/');
+    if (!dirs.has(dir)) dirs.set(dir, new Map());
+    dirs.get(dir).set(name, f);
+  }
+  const isRun = m => m.has('metrics.json') || m.has(WEIGHTS);
+  const runs = [];
+  for (const [dir, files] of dirs) {
+    if (!isRun(files)) continue;
+    const parent = dir.split('/').slice(0, -1).join('/');
+    if (dirs.has(parent) && dirs.get(parent).has(WEIGHTS)) continue; // eval_* sub-folder of a run
+    const parts = dir.split('/');
+    const idx = parts.indexOf('outputs');
+    let relParts = idx >= 0 ? parts.slice(idx) : parts;
+    if (relParts.length === 1) relParts = ['outputs', relParts[0]];
+    runs.push({ dir, name: parts[parts.length - 1], files, prefix: relParts.slice(0, -1).join('/'),
+      hasWeights: files.has(WEIGHTS) && files.has(ENCODER) });
+  }
+  runs.sort((a, b) => (a.name < b.name ? 1 : -1));
+  res.runs = runs;
+  renderRunOptions();
+  if (runs.length) selectRun(0);
+  else { $('#run-view').hidden = true; }
+}
+function renderRunOptions() {
+  const sel = $('#run-select');
+  const prev = sel.value;
+  sel.textContent = '';
+  res.runs.forEach((r, i) => sel.append(h('option', { value: String(i), text: r.name + (r.hasWeights ? '' : '  (' + t('res.eval_only') + ')') })));
+  sel.disabled = !res.runs.length;
+  if (prev && sel.querySelector('option[value="' + prev + '"]')) sel.value = prev;
+  $('#res-status').textContent = res.runs.length ? t('res.found', { n: res.runs.length }) : (res.picked ? t('res.none') : '');
+}
+function selectRun(i) {
+  const run = res.runs[i];
+  if (!run) return;
+  $('#run-select').value = String(i);
+  exportPrefix = run.prefix;
+  $('#exp-run').value = run.name;
+  updateExport();
+  res.cur = run;
+  renderRun(run);
+}
+async function readJson(run, name) {
+  const f = run.files.get(name);
+  if (!f) return null;
+  try { return JSON.parse(await readText(f)); } catch (e) { return null; }
+}
+function pct(x) { return new Intl.NumberFormat(lang, { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(x); }
+function num(x, d) { return new Intl.NumberFormat(lang, { minimumFractionDigits: d, maximumFractionDigits: d }).format(x); }
+function parseCsv(text) {
+  const lines = text.split(/\r?\n/).filter(l => l.trim() !== '');
+  if (!lines.length) return [];
+  const head = lines[0].split(',');
+  return lines.slice(1).map(l => { const c = l.split(','); const o = {}; head.forEach((k, i) => { o[k] = c[i]; }); return o; });
+}
+async function renderRun(run) {
+  const view = $('#run-view');
+  view.hidden = false;
+  res.urls.forEach(u => URL.revokeObjectURL(u)); res.urls = [];
+  const metrics = await readJson(run, 'metrics.json');
+  const meta = await readJson(run, 'meta.json');
+  if (res.cur !== run) return; // user already picked another one
+  view.textContent = '';
+
+  // ---- summary
+  const flat = metrics && metrics.top1 !== undefined;
+  const kp = [];
+  if (metrics && metrics.best_epoch !== undefined) kp.push([t('res.k.best'), String(metrics.best_epoch)]);
+  if (meta) {
+    kp.push([t('res.k.classes'), String(meta.num_classes)], [t('res.k.train'), String(meta.train_crops)],
+      [t('res.k.val'), String(meta.val_crops)], [t('res.k.test'), String(meta.test_crops)]);
+  }
+  view.append(h('div', { class: 'card' },
+    h('div', { class: 'box ' + (run.hasWeights ? 'ok' : 'warn'), text: run.hasWeights ? t('res.ready') : t('res.notready') }),
+    kp.length ? h('div', { class: 'kpis' }, kp.map(([l, v]) => h('div', { class: 'kpi' }, h('b', { text: v }), h('span', { text: l })))) : null,
+    meta && meta.imagenet_normalize ? h('div', { class: 'box warn', text: t('res.norm') }) : null));
+  $('#exp-norm').hidden = !(meta && meta.imagenet_normalize);
+
+  // ---- metrics table
+  if (metrics) {
+    const cols = flat ? [[metrics.split || 'all', metrics]] : ['val', 'test'].filter(k => metrics[k]).map(k => [k, metrics[k]]);
+    const rows = [['n', 'm.n', v => String(v)], ['top1', 'm.top1', pct], ['top3', 'm.top3', pct], ['top5', 'm.top5', pct],
+      ['family_accuracy', 'm.family', pct], ['macro_top1_recall', 'm.macro', pct], ['loss', 'm.loss', v => num(v, 3)]];
+    view.append(h('div', { class: 'card' }, h('h3', { text: t('res.metrics') }),
+      h('div', { class: 'scroll' }, h('table', { class: 'metrics' },
+        h('thead', {}, h('tr', {}, h('th', { text: t('m.metric') }), cols.map(([k]) => h('th', { text: t('split.' + k) })))),
+        h('tbody', {}, rows.map(([key, lab, fmt]) => h('tr', {}, h('td', { text: t(lab) }),
+          cols.map(([, o]) => h('td', { text: o[key] === undefined ? '–' : fmt(o[key]) }))))))),
+      h('p', { class: 'hint' }, ...htmlToNodes(t('res.explain_h')))));
+  }
+
+  // ---- images
+  const pick = names => names.map(n => run.files.get(n) && [n, run.files.get(n)]).find(Boolean);
+  const conf = pick(['confusion_test.png', 'confusion_val.png', 'confusion.png']);
+  const curves = pick(['curves.png']);
+  const fig = (found, cap) => {
+    if (!found) return h('figure', {}, h('div', { class: 'muted', text: cap + ' : ' + t('res.img.missing') }));
+    const url = URL.createObjectURL(found[1]); res.urls.push(url);
+    return h('figure', {}, h('a', { href: url, target: '_blank', rel: 'noopener' }, h('img', { src: url, alt: cap })),
+      h('figcaption', {}, cap + ' – ', h('a', { href: url, target: '_blank', rel: 'noopener', text: t('res.img.open') })));
+  };
+  const confCap = t('res.img.conf') + (conf && /val/.test(conf[0]) ? ' (' + t('split.val').toLowerCase() + ')' : conf && /test/.test(conf[0]) ? ' (' + t('split.test').toLowerCase() + ')' : '');
+  view.append(h('div', { class: 'card' }, h('div', { class: 'imgs' }, fig(conf, confCap), fig(curves, t('res.img.curves')))));
+
+  // ---- weakest classes
+  const pcName = ['per_class_test.csv', 'per_class_val.csv', 'per_class.csv'].find(n => run.files.has(n));
+  if (pcName) {
+    try {
+      const rows = parseCsv(await readText(run.files.get(pcName)));
+      let minN = 3, list = rows.filter(r => Number(r.n) >= minN);
+      if (list.length < 3) { minN = 1; list = rows; }
+      list = list.sort((a, b) => Number(a.top1_recall) - Number(b.top1_recall) || Number(b.n) - Number(a.n)).slice(0, 10);
+      if (res.cur === run && list.length) {
+        view.append(h('div', { class: 'card' }, h('h3', { text: t('res.weak.title') }), h('p', { class: 'hint', text: t('res.weak.note', { n: minN }) }),
+          h('div', { class: 'scroll' }, h('table', { class: 'metrics' },
+            h('thead', {}, h('tr', {}, ['w.class', 'w.n', 'w.top1', 'w.top5', 'w.conf'].map(k => h('th', { text: t(k) })))),
+            h('tbody', {}, list.map(r => h('tr', {}, h('td', { text: r.class_id }), h('td', { text: r.n }),
+              h('td', { text: pct(Number(r.top1_recall)) }), h('td', { text: pct(Number(r.top5_recall)) }),
+              h('td', { text: r.most_confused_with ? r.most_confused_with + ' (×' + r.times + ')' : '–' }))))))));
+      }
+    } catch (e) { /* unreadable csv: skip the table */ }
+  }
+
+  // ---- settings used
+  if (run.files.has('config_used.yaml')) {
+    try {
+      const txt = await readText(run.files.get('config_used.yaml'));
+      if (res.cur === run) view.append(h('div', { class: 'card' }, h('details', {}, h('summary', { text: t('res.cfg') }), h('textarea', { class: 'yaml', readonly: 'readonly', style: 'height:260px', text: txt }))));
+    } catch (e) { /* ignore */ }
+  }
+}
+function htmlToNodes(html) { const d = document.createElement('div'); d.innerHTML = html; return Array.from(d.childNodes); }
+
+/* ============================== LANGUAGE / TABS / OS ============================== */
+function applyLang(l, persist) {
+  if (!I18N[l]) l = 'fr';
+  lang = l;
+  document.documentElement.lang = l;
+  if (persist) safeSet('poincon_lang', l);
+  $$('[data-i18n]').forEach(e => { e.textContent = t(e.dataset.i18n); });
+  $$('[data-i18n-html]').forEach(e => { e.innerHTML = t(e.dataset.i18nHtml); });
+  $$('[data-i18n-ph]').forEach(e => { e.setAttribute('placeholder', t(e.dataset.i18nPh)); });
+  $$('.flag').forEach(b => b.classList.toggle('active', b.dataset.lang === l));
+  renderForm();
+  renderRunOptions();
+  updateExport();
+  if (res.cur) renderRun(res.cur);
+}
+function showTab(id, updateHash) {
+  if (!TABS.includes(id)) id = 'install';
+  TABS.forEach(x => {
+    $('#tab-' + x).classList.toggle('active', x === id);
+    $('.tabbtn[data-tab="' + x + '"]').classList.toggle('active', x === id);
+  });
+  if (updateHash) { try { history.replaceState(null, '', '#' + id); } catch (e) { location.hash = id; } }
+  window.scrollTo(0, 0);
+}
+function setOs(os, persist) {
+  document.body.dataset.os = os;
+  $$('.pill').forEach(p => p.classList.toggle('active', p.dataset.os === os));
+  if (persist) safeSet('poincon_os', os);
+}
+function detectOs() {
+  const ua = (navigator.userAgent || '') + ' ' + (navigator.platform || '');
+  return /Win/i.test(ua) ? 'win' : /Mac|iPhone|iPad/i.test(ua) ? 'mac' : 'linux';
+}
+
+/* ============================== INIT ============================== */
+function init() {
+  defaultsState();
+  $$('.tabbtn').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab, true)));
+  $$('.flag').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang, true)));
+  $$('.pill').forEach(b => b.addEventListener('click', () => setOs(b.dataset.os, true)));
+  document.addEventListener('click', async ev => {
+    const b = ev.target.closest && ev.target.closest('button.copy');
+    if (!b) return;
+    const code = b.parentElement.querySelector('code');
+    const ok = await copyText(code.textContent);
+    b.textContent = t(ok ? 'btn.copied' : 'cfg.copyfail');
+    b.classList.toggle('done', ok);
+    setTimeout(() => { b.textContent = t('btn.copy'); b.classList.remove('done'); }, 1600);
+  });
+  $('#cfg-copy').addEventListener('click', async () => {
+    if (lastYaml === null) return;
+    flash($('#cfg-copymsg'), (await copyText(lastYaml)) ? 'cfg.copied' : 'cfg.copyfail', true);
+  });
+  $('#cfg-download').addEventListener('click', () => {
+    if (lastYaml === null) return;
+    const url = URL.createObjectURL(new Blob([lastYaml], { type: 'text/yaml;charset=utf-8' }));
+    const a = h('a', { href: url, download: 'config.yaml' });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    flash($('#cfg-copymsg'), 'cfg.downloaded', true);
+  });
+  $('#cfg-reset').addEventListener('click', () => { defaultsState(); renderForm(); flash($('#cfg-loadmsg'), 'cfg.reset.done', true); });
+  $('#cfg-load').addEventListener('change', async ev => {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    try {
+      const r = applyParsed(parseYaml(await readText(file)));
+      renderForm();
+      $('#cfg-loadmsg').textContent = t('cfg.loaded', { n: r.loaded, m: r.missing });
+      $('#cfg-loadmsg').style.color = 'var(--ok)';
+    } catch (e) { flash($('#cfg-loadmsg'), 'cfg.loadfail', false); }
+    ev.target.value = '';
+  });
+  ['#cfg-name', '#opt-force', '#opt-quick'].forEach(s => $(s).addEventListener('input', updateTrainCmds));
+  ['#opt-force', '#opt-quick'].forEach(s => $(s).addEventListener('change', updateTrainCmds));
+  $('#exp-run').addEventListener('input', updateExport);
+  $('#exp-dsp').addEventListener('input', updateExport);
+  $('#folder-input').addEventListener('change', ev => { res.picked = true; handleFolder(ev.target.files); });
+  $('#run-select').addEventListener('change', ev => selectRun(Number(ev.target.value)));
+  window.addEventListener('hashchange', () => showTab(location.hash.replace('#', ''), false));
+
+  const qs = new URLSearchParams(location.search);
+  setOs(safeGet('poincon_os') || detectOs(), false);
+  applyLang(qs.get('lang') || safeGet('poincon_lang') || 'fr', false);
+  updateTrainCmds();
+  showTab(location.hash.replace('#', '') || 'install', false);
+}
+
+window.__GUI__ = { FIELDS, state, collect, buildYaml, parseYaml, applyParsed, defaultsTyped, defaultsState, t,
+  applyLang, showTab, updateTrainCmds, updateExport, handleFolder, renderForm, refreshConfig, toUI, YAML_TEMPLATE };
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+</script>
+</body>
+</html>
